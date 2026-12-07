@@ -54,7 +54,12 @@ public:
     string getHTMLSingleStep(string host);
     string getReadout(int _analog, bool _extendedResolution = false, int prev = -1, float _before_narrow_Analog = -1, float AnalogToDigitTransitionStart=9.2, bool ContinuousLastDigit = false); 
 
-    string getReadoutRawString(int _analog);  
+    string getReadoutRawString(int _analog);
+
+    // Digits whose reading is mid-transition although the following digit is not rolling (physically impossible).
+    // Each entry: index in the digit string, digit chosen by getReadout(), the other candidate.
+    struct DigitAlternative { int index; int chosen; int alternative; };
+    std::vector<DigitAlternative> getAmbiguousDigits(int _number);
 
     void DrawROI(CImageBasis *_zw); 
 

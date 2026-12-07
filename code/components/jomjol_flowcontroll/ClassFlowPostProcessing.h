@@ -34,6 +34,8 @@ protected:
 
     string ErsetzteN(string, double _prevalue);
     double checkDigitConsistency(double input, int _decilamshift, bool _isanalog, double _preValue);
+    bool isPlausibleValue(NumberPost *_number, double _value, double _minutes);
+    void correctAmbiguousDigit(int _number, const std::string &_rawBeforeShift, double _minutes);
 
     void InitNUMBERS();
 	

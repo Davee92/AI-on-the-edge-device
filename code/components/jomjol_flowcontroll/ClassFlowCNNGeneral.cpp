@@ -150,6 +150,40 @@ string ClassFlowCNNGeneral::getReadout(int _analog = 0, bool _extendedResolution
  *
  * @return int the determined number of the current ROI
  */
+std::vector<ClassFlowCNNGeneral::DigitAlternative> ClassFlowCNNGeneral::getAmbiguousDigits(int _number) {
+    std::vector<DigitAlternative> result;
+
+    if (((CNNType != DoubleHyprid10) && (CNNType != Digit100)) || (_number < 0) || (_number >= (int)GENERAL.size())) {
+        return result;
+    }
+
+    std::vector<roi*> &rois = GENERAL[_number]->ROI;
+
+    // Mirrors the "predecessor far enough away" branch of PointerEvalHybridNew, where a mid value is truncated.
+    // The last digit is skipped: its predecessor may be an analog pointer with its own transition logic.
+    for (int i = 0; i + 1 < (int)rois.size(); ++i) {
+        float number = rois[i]->result_float;
+        float predecessor = rois[i + 1]->result_float;
+
+        if ((number < 0) || (number >= 10) || (predecessor < 0) || (predecessor >= 10)) {
+            continue;
+        }
+
+        if ((predecessor < Digit_Transition_Area_Predecessor) || (predecessor > (10.0 - Digit_Transition_Area_Predecessor))) {
+            continue;
+        }
+
+        int after_decimal_point = ((int) floor(number * 10)) % 10;
+
+        if ((after_decimal_point > DigitBand) && (after_decimal_point < (10 - DigitBand))) {
+            int chosen = ((int) trunc(number) + 10) % 10;
+            result.push_back({i, chosen, (chosen + 1) % 10});
+        }
+    }
+
+    return result;
+}
+
 int ClassFlowCNNGeneral::PointerEvalHybridNew(float number, float number_of_predecessors, int eval_predecessors, bool Analog_Predecessors, float digitAnalogTransitionStart, bool ContinuousLastDigit) {
     int result;
     int result_after_decimal_point = ((int) floor(number * 10)) % 10;

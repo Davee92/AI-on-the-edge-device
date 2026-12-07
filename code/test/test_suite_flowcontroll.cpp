@@ -17,6 +17,7 @@
 #include "components/jomjol-flowcontroll/test_flow_postrocess_helper.cpp"
 #include "components/jomjol-flowcontroll/test_flowpostprocessing.cpp"
 #include "components/jomjol-flowcontroll/test_flow_pp_negative.cpp"
+#include "components/jomjol-flowcontroll/test_flow_pp_ambiguous.cpp"
 #include "components/jomjol-flowcontroll/test_PointerEvalAnalogToDigitNew.cpp"
 #include "components/jomjol-flowcontroll/test_getReadoutRawString.cpp"
 #include "components/jomjol-flowcontroll/test_cnnflowcontroll.cpp"
@@ -143,6 +144,8 @@ void task_UnityTesting(void *pvParameter)
         RUN_TEST(test_doFlowPP_ContinuousLastDigit);
         printf("---------------------------------------------------------------------------\n");
         RUN_TEST(test_doFlowPP4);
+        printf("---------------------------------------------------------------------------\n");
+        RUN_TEST(test_doFlowPP_AmbiguousDigit);
     UNITY_END();
 
     while(1);
@@ -169,6 +172,7 @@ extern "C" void app_main()
     RUN_TEST(test_doFlowPP2);
     RUN_TEST(test_doFlowPP3);
     RUN_TEST(test_doFlowPP4);
+    RUN_TEST(test_doFlowPP_AmbiguousDigit);
 
     // getReadoutRawString test
     RUN_TEST(test_getReadoutRawString);

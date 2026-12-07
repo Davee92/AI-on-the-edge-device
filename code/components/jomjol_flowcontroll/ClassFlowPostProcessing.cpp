@@ -818,6 +818,7 @@ bool ClassFlowPostProcessing::doFlow(string zwtime) {
         UpdateNachkommaDecimalShift();
 
         int previous_value = -1;
+        std::string rawBeforeShift = "";
 
         if (NUMBERS[j]->analog_roi) {
             NUMBERS[j]->ReturnRawValue = flowAnalog->getReadout(j, NUMBERS[j]->isExtendedResolution);
@@ -846,6 +847,7 @@ bool ClassFlowPostProcessing::doFlow(string zwtime) {
             else {
                 NUMBERS[j]->ReturnRawValue = flowDigit->getReadout(j, NUMBERS[j]->isExtendedResolution, previous_value);        // Extended Resolution only if there are no analogue digits
             }
+            rawBeforeShift = NUMBERS[j]->ReturnRawValue;
         }
 	    
         #ifdef SERIAL_DEBUG
@@ -920,6 +922,15 @@ bool ClassFlowPostProcessing::doFlow(string zwtime) {
         #ifdef SERIAL_DEBUG
             ESP_LOGD(TAG, "After checkDigitIncreaseConsistency: Value %f", NUMBERS[j]->Value);
         #endif
+
+        // Needs an upper bound (MaxRateValue), otherwise any higher candidate would count as plausible
+        if (PreValueUse && NUMBERS[j]->PreValueOkay && NUMBERS[j]->useMaxRateValue && flowDigit && !rawBeforeShift.empty()) {
+            double minutes = difftime(imagetime, NUMBERS[j]->timeStampLastPreValue) / 60;
+
+            if (!isPlausibleValue(NUMBERS[j], NUMBERS[j]->Value, minutes)) {
+                correctAmbiguousDigit(j, rawBeforeShift, minutes);
+            }
+        }
 
         if (PreValueUse && NUMBERS[j]->PreValueOkay) {
             if ((NUMBERS[j]->Nachkomma > 0) && (NUMBERS[j]->ChangeRateThreshold > 0)) {
@@ -1133,6 +1144,83 @@ string ClassFlowPostProcessing::ErsetzteN(string input, double _prevalue) {
     }
 
     return input;
+}
+
+// Same checks as in doFlow(): negative rate (with the ChangeRateThreshold tolerance) and max rate.
+bool ClassFlowPostProcessing::isPlausibleValue(NumberPost *_number, double _value, double _minutes) {
+    double lowerBound = _number->PreValue;
+
+    if ((_number->Nachkomma > 0) && (_number->ChangeRateThreshold > 0)) {
+        lowerBound -= _number->ChangeRateThreshold / pow(10, _number->Nachkomma);
+    }
+
+    if (!_number->AllowNegativeRates && (_value < lowerBound)) {
+        return false;
+    }
+
+    if (_number->useMaxRateValue && (_value != _number->PreValue)) {
+        double difference = _value - _number->PreValue;
+
+        if (_number->MaxRateType == RateChange) {
+            difference = difference / _minutes;
+        }
+
+        if (fabs(difference) > fabs(_number->MaxRateValue)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// A digit can only be mid-transition while the digit after it rolls over. If the reading is implausible and
+// exactly one such impossible digit, flipped to its other candidate, gives a plausible value, use that value.
+void ClassFlowPostProcessing::correctAmbiguousDigit(int _number, const std::string &_rawBeforeShift, double _minutes) {
+    std::vector<ClassFlowCNNGeneral::DigitAlternative> alternatives = flowDigit->getAmbiguousDigits(_number);
+
+    bool found = false;
+    double correctedValue = 0;
+    ClassFlowCNNGeneral::DigitAlternative used = {0, 0, 0};
+
+    for (const ClassFlowCNNGeneral::DigitAlternative &alt : alternatives) {
+        if ((alt.index >= (int)_rawBeforeShift.length()) || (_rawBeforeShift[alt.index] != ('0' + alt.chosen))) {
+            continue;
+        }
+
+        std::string raw = _rawBeforeShift;
+        raw[alt.index] = '0' + alt.alternative;
+        raw = ShiftDecimal(raw, NUMBERS[_number]->DecimalShift);
+
+        if (raw.find('N') != std::string::npos) {
+            continue;
+        }
+
+        double value = std::stod(raw);
+
+        if (!isPlausibleValue(NUMBERS[_number], value, _minutes)) {
+            continue;
+        }
+
+        if (found) {
+            LogFile.WriteToFile(ESP_LOG_WARN, TAG, NUMBERS[_number]->name + ": more than one digit correction fits, none applied");
+            return;
+        }
+
+        found = true;
+        correctedValue = value;
+        used = alt;
+    }
+
+    if (!found) {
+        return;
+    }
+
+    LogFile.WriteToFile(ESP_LOG_WARN, TAG, NUMBERS[_number]->name + ": digit " + std::to_string(used.index + 1) + " corrected " +
+                        std::to_string(used.chosen) + " -> " + std::to_string(used.alternative) + " (raw: " + NUMBERS[_number]->ReturnRawValue +
+                        ", pre: " + RundeOutput(NUMBERS[_number]->PreValue, NUMBERS[_number]->Nachkomma) + ")");
+
+    NUMBERS[_number]->Value = correctedValue;
+    NUMBERS[_number]->ReturnValue = RundeOutput(correctedValue, NUMBERS[_number]->Nachkomma);
 }
 
 double ClassFlowPostProcessing::checkDigitConsistency(double input, int _decilamshift, bool _isanalog, double _preValue) {
