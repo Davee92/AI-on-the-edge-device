@@ -44,6 +44,20 @@ void test_doFlowPP_AmbiguousDigit() {
     TEST_ASSERT_EQUAL_STRING("", result.c_str());
     delete underTestPost;
 
+    // Digit read cleanly as 5.0 instead of 6 (dark mark next to it): previous value's digit is used
+    {
+        std::vector<float> digits2 = { 10.0, 10.0, 5.0, 7.0, 0.9 };
+        std::vector<float> analogs2 = { 2.0, 0.3, 6.0, 4.6 };
+        underTestPost = init_do_flow(analogs2, digits2, DoubleHyprid10, false, false, 0);
+        setAllowNegatives(underTestPost, false);
+        setPreValue(underTestPost, 671.2021);
+        setMaxRate(underTestPost, 0.1);
+        result = process_doFlow(underTestPost);
+        TEST_ASSERT_EQUAL_STRING("no error", underTestPost->getReadoutError().c_str());
+        TEST_ASSERT_EQUAL_STRING("671.2064", result.c_str());
+        delete underTestPost;
+    }
+
     // Reading already plausible: left as it is
     underTestPost = init_do_flow(analogs, digits, DoubleHyprid10, false, false, 0);
     setAllowNegatives(underTestPost, false);

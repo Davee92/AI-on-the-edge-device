@@ -4,6 +4,8 @@
 
 #include <iomanip>
 #include <sstream>
+#include <cctype>
+#include <cmath>
 
 #include <time.h>
 
@@ -1176,17 +1178,36 @@ bool ClassFlowPostProcessing::isPlausibleValue(NumberPost *_number, double _valu
     return true;
 }
 
-// A digit can only be mid-transition while the digit after it rolls over. If the reading is implausible and
-// exactly one such impossible digit, flipped to its other candidate, gives a plausible value, use that value.
+// An implausible reading is retried with single digit changes:
+// - a digit seen mid-transition although the digit after it does not roll over (impossible), flipped to its other candidate
+// - a digit that differs from the previous value, replaced by the previous value's digit (an upper digit cannot change
+//   on its own; if it really rolled over, the replaced value is lower than the previous value and gets rejected)
+// The reading is corrected only if exactly one resulting value passes the negative and max rate checks.
 void ClassFlowPostProcessing::correctAmbiguousDigit(int _number, const std::string &_rawBeforeShift, double _minutes) {
-    std::vector<ClassFlowCNNGeneral::DigitAlternative> alternatives = flowDigit->getAmbiguousDigits(_number);
+    std::vector<ClassFlowCNNGeneral::DigitAlternative> candidates = flowDigit->getAmbiguousDigits(_number);
+
+    size_t dot = _rawBeforeShift.find('.');
+    int digitCount = (dot == std::string::npos) ? (int)_rawBeforeShift.length() : (int)dot;
+    int decimals = (dot == std::string::npos) ? 0 : (int)(_rawBeforeShift.length() - dot - 1);
+
+    char pre[32];
+    int len = snprintf(pre, sizeof(pre), "%0*.*f", (int)_rawBeforeShift.length(), decimals,
+                       NUMBERS[_number]->PreValue / pow(10, NUMBERS[_number]->DecimalShift));
+
+    if ((NUMBERS[_number]->PreValue >= 0) && (len == (int)_rawBeforeShift.length())) {
+        for (int i = 0; i < digitCount; ++i) {
+            if (isdigit(_rawBeforeShift[i]) && isdigit(pre[i]) && (_rawBeforeShift[i] != pre[i])) {
+                candidates.push_back({i, _rawBeforeShift[i] - '0', pre[i] - '0'});
+            }
+        }
+    }
 
     bool found = false;
     double correctedValue = 0;
     ClassFlowCNNGeneral::DigitAlternative used = {0, 0, 0};
 
-    for (const ClassFlowCNNGeneral::DigitAlternative &alt : alternatives) {
-        if ((alt.index >= (int)_rawBeforeShift.length()) || (_rawBeforeShift[alt.index] != ('0' + alt.chosen))) {
+    for (const ClassFlowCNNGeneral::DigitAlternative &alt : candidates) {
+        if ((alt.index >= digitCount) || (_rawBeforeShift[alt.index] != ('0' + alt.chosen))) {
             continue;
         }
 
@@ -1204,7 +1225,7 @@ void ClassFlowPostProcessing::correctAmbiguousDigit(int _number, const std::stri
             continue;
         }
 
-        if (found) {
+        if (found && (value != correctedValue)) {
             LogFile.WriteToFile(ESP_LOG_WARN, TAG, NUMBERS[_number]->name + ": more than one digit correction fits, none applied");
             return;
         }
