@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
 <head>
-    <title>Data Export (CSV)</title>
+    <title>Adatok exportálása</title>
     <meta charset="UTF-8"/>
 
     <style>
@@ -24,12 +24,13 @@
             font-size: 16px;
         }
     </style>
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial; padding: 0px 10px;">
-    <h2>Data Export(CSV)</h2>
-    <p>With the following action the <a href="/fileserver/log/data/" target="_self">data</a> folder on the SD-card gets zipped and provided as a download.</p>
-    <button class="button" id="startExportData" type="button" onclick="startExportData()">Export Data</button>
+    <h2>Adatok exportálása (CSV)</h2>
+    <p>Az SD-kártya <a href="/fileserver/log/data/" target="_self">data</a> mappáját egy zip-fájlba tömöríti és letölti.</p>
+    <button class="button" id="startExportData" type="button" onclick="startExportData()">Exportálás</button>
     <p></p>
     <hr>
     <p id=progress></p>
@@ -40,7 +41,7 @@
 
 <script type="text/javascript">
 function startExportData() {  
-    document.getElementById("progress").innerHTML = "Creating Export Data...<br>\n";
+    document.getElementById("progress").innerHTML = "Export készítése...<br>\n";
     
     // Get hostname
     try {
@@ -50,7 +51,7 @@ function startExportData() {
         hostname = xhttp.responseText;
     }
     catch(err) {
-        setStatus("<span style=\"color: red\">Failed to fetch hostname: " + err.message + "!</span>");
+        setStatus("<span style=\"color: red\">Nem sikerült lekérni a gépnevet: " + err.message + "!</span>");
         return;
     }
     
@@ -61,7 +62,7 @@ function startExportData() {
     console.log(zipFilename);
 
     // Get files list
-    setStatus("Fetching File List...");
+    setStatus("Fájllista lekérése...");
     try {
         var xhttp = new XMLHttpRequest();
         xhttp.open("GET", getDomainname() + "/fileserver/log/data/", false);
@@ -71,7 +72,7 @@ function startExportData() {
         var content = parser.parseFromString(xhttp.responseText, 'text/html');
     }
     catch(err) {
-        setStatus("Failed to fetch files list: " + err.message);
+        setStatus("Nem sikerült lekérni a fájllistát: " + err.message);
         return;
     }
     
@@ -89,7 +90,7 @@ function startExportData() {
         startExportZip(urls, zipFilename);
         }
     catch(err) {
-        setStatus("<span style=\"color: red\">Failed to zip files: " + err.message + "!</span>");
+        setStatus("<span style=\"color: red\">Nem sikerült a tömörítés: " + err.message + "!</span>");
         return;
     }
 }
@@ -101,7 +102,7 @@ function fetchFiles(urls, filesData, index, retry, zipFilename) {
         setStatus("&nbsp;- " + getFilenameFromUrl(urls[index]) + " (" + (index+1) + "/" + urls.length + ")...");
     }
     else {
-        setStatus("<span style=\"color: gray\">&nbsp;&nbsp;&nbsp;Retrying (" + retry + ")...</span>");
+        setStatus("<span style=\"color: gray\">&nbsp;&nbsp;&nbsp;Újrapróbálás (" + retry + ")...</span>");
     }
 
     const xhr = new XMLHttpRequest();
@@ -130,7 +131,7 @@ function fetchFiles(urls, filesData, index, retry, zipFilename) {
         filesData[index] = xhr.response;
 
         if (index == urls.length - 1) {
-            setStatus("Fetched all files");
+            setStatus("Minden fájl letöltve");
             generateZipFile(urls, filesData, zipFilename);
             return;
         }
@@ -146,7 +147,7 @@ function fetchFiles(urls, filesData, index, retry, zipFilename) {
     xhr.onerror = (e) => { // XMLHttpRequest error loading
         console.log("Error on fetching " + url + "!");
         if (retry > 5) {
-            setStatus("<span style=\"color: red\">Data Export failed, please restart the device and try again!</span>");
+            setStatus("<span style=\"color: red\">Az exportálás nem sikerült. Indítsd újra az eszközt, és próbáld újra!</span>");
         }
         else {
             fetchFiles(urls, filesData, index, retry+1, zipFilename);
@@ -156,7 +157,7 @@ function fetchFiles(urls, filesData, index, retry, zipFilename) {
     xhr.ontimeout = (e) => { // XMLHttpRequest timed out
         console.log("Timeout on fetching " + url + "!");
         if (retry > 5) {
-            setStatus("<span style=\"color: red\">Data Export failed, please restart the device and try again!</span>");
+            setStatus("<span style=\"color: red\">Az exportálás nem sikerült. Indítsd újra az eszközt, és próbáld újra!</span>");
         }
         else {
             fetchFiles(urls, filesData, index, retry+1, zipFilename);
@@ -167,7 +168,7 @@ function fetchFiles(urls, filesData, index, retry, zipFilename) {
 }
 
 function generateZipFile(urls, filesData, zipFilename) {
-    setStatus("Creating Zip File...");
+    setStatus("Zip-fájl készítése...");
 
     var zip = new JSZip();
 
@@ -180,7 +181,7 @@ function generateZipFile(urls, filesData, zipFilename) {
         saveAs(content, zipFilename);
     });
 
-    setStatus("Data Export completed");
+    setStatus("Az exportálás elkészült");
 }
 
 const startExportZip = (urls, zipFilename) => {
@@ -189,7 +190,7 @@ const startExportZip = (urls, zipFilename) => {
     console.log(urls);
 
     urlIndex = 0;
-    setStatus("Fetching files...");
+    setStatus("Fájlok letöltése...");
     fetchFiles(urls, [], 0, 0, zipFilename);
 };
 

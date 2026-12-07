@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
 <head>
-<title>Info</title>
+<title>Információ</title>
 <meta charset="UTF-8" />
 
 <style>
@@ -29,6 +29,7 @@ table {
 </style>
 
 <script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script> 
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial; padding: 0px 10px;">
@@ -38,14 +39,14 @@ table {
 			<col span="1" style="width: 65%;">
 		</colgroup>
 		<tr>
-			<h3>Runtime Information</h3>
+			<h3>Futási adatok</h3>
 		</tr>
 		<tr>
-			<td>Start time:</td>
+			<td>Indulás ideje:</td>
 			<td><output id="starttime"></output></td>
 		</tr>
 		<tr>
-			<td>Uptime:</td>
+			<td>Üzemidő:</td>
 			<td><output id="uptime"></output></td>
 		</tr>
 	</table>
@@ -56,23 +57,23 @@ table {
 			<col span="1" style="width: 65%;">
 		</colgroup>
 		<tr>
-			<h3>Build Info</h3>
+			<h3>Verzió</h3>
 		</tr>
 		<tr>
-			<td>Firmware version:</td>
+			<td>Firmware verzió:</td>
 			<td>
 				<output id="firmware"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Firmware build time:</td>
+			<td>Firmware fordítás ideje:</td>
 			<td>
 				<output id="build-time"></output>
 			</td>
 		</tr>
 
 		<tr>
-			<td>Web interface version:</td>
+			<td>Webes felület verzió:</td>
 			<td>
 				<output id="web-ui"></output>
 			</td>
@@ -85,22 +86,22 @@ table {
 			<col span="1" style="width: 65%;">
 		</colgroup>
 		<tr>
-			<h3>Device Info</h3>
+			<h3>Eszköz</h3>
 		</tr>
 		<tr>
-			<td>Chip Cores:</td>
+			<td>Processzormagok:</td>
 			<td>
 				<output id="chip-cores"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Chip Revision:</td>
+			<td>Chip revízió:</td>
 			<td>
 				<output id="chip-revision"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Chip Features:</td>
+			<td>Chip funkciók:</td>
 			<td>
 				<output id="chip-features"></output>
 			</td>
@@ -114,22 +115,22 @@ table {
 			<col span="1" style="width: 65%;">
 		</colgroup>
 		<tr>			
-			<h3>Host Info</h3>
+			<h3>Hálózat</h3>
 		</tr>
 		<tr>
-			<td>Hostname:</td>
+			<td>Gépnév:</td>
 			<td>
 				<output id="hostname"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>IP Address:</td>	
+			<td>IP-cím:</td>	
 			<td>
 				<output id="IP-address"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>WLAN SSID:</td>	
+			<td>WiFi hálózat (SSID):</td>	
 			<td>
 				<output id="wlan-ssid"></output>
 			</td>
@@ -142,46 +143,46 @@ table {
 			<col span="1" style="width: 65%;">
 		</colgroup>
 		<tr>			
-			<h3>SD Card Info</h3>
+			<h3>SD-kártya</h3>
 		</tr>
 		<tr>
-			<td>SD card manufacturer:</td>
+			<td>Gyártó:</td>
 			<td>
 				<output id="SDCardManufacturer"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>SD card name:</td>
+			<td>Név:</td>
 			<td>
 				<output id="SDCardName"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>SD card size:</td>
+			<td>Méret:</td>
 			<td>
 				<output id="SDCardCapacity"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>SD card sector size:</td>
+			<td>Szektorméret:</td>
 			<td>
 				<output id="SDCardSectorSize"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Partition size:</td>
+			<td>Partíció mérete:</td>
 			<td>
 				<output id="SDCardPartitionSize"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Partition free space:</td>	
+			<td>Szabad hely:</td>	
 			<td>
 				<output id="SDCardFreePartitionSpace"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Partition allocation size:</td>	
+			<td>Foglalási egység:</td>	
 			<td>
 				<output id="SDCardPartitionAllocationSize"></output>
 			</td>
@@ -194,46 +195,46 @@ table {
 			<col span="1" style="width: 65%;">
 		</colgroup>
 		<tr>			
-			<h3>Memory Info</h3>
+			<h3>Memória</h3>
 		</tr>
 		<tr>
-			<td>Total Free (Int + Ext):</td>	
+			<td>Összes szabad (belső + külső):</td>	
 			<td>
 				<output id="RAMTotalFree"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Ext. RAM - Free:</td>	
+			<td>Külső RAM – szabad:</td>	
 			<td>
 				<output id="ExtRAMFree"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Ext. RAM - Largest Free Block:</td>	
+			<td>Külső RAM – legnagyobb szabad blokk:</td>	
 			<td>
 				<output id="ExtRAMLargestFree"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Ext. RAM - Min Free:</td>	
+			<td>Külső RAM – minimum szabad:</td>	
 			<td>
 				<output id="ExtRAMMinFree"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Int. RAM - Free:</td>	
+			<td>Belső RAM – szabad:</td>	
 			<td>
 				<output id="IntRAMFree"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Int. RAM - Largest Free Block:</td>	
+			<td>Belső RAM – legnagyobb szabad blokk:</td>	
 			<td>
 				<output id="IntRAMLargestFree"></output>
 			</td>
 		</tr>
 		<tr>
-			<td>Int. RAM - Min Free:</td>	
+			<td>Belső RAM – minimum szabad:</td>	
 			<td>
 				<output id="IntRAMMinFree"></output>
 			</td>
@@ -242,7 +243,7 @@ table {
 
 
 <h3>Copyright</h3>
-Copyright &copy; 2020 - 2024 by <a href="https://github.com/jomjol/AI-on-the-edge-device" target=_blank>Jomjol</a> and others.
+Copyright &copy; 2020 - 2024 <a href="https://github.com/jomjol/AI-on-the-edge-device" target=_blank>Jomjol</a> és közreműködők. Magyar felület: hu-mod.
 
 </body>
 </html>

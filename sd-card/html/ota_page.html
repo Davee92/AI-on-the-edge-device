@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en">
+<html lang="hu" xml:lang="hu">
 <head>
-    <title>OTA Update</title>
+    <title>Frissítés</title>
     <meta charset="UTF-8" />
 
     <style>
@@ -29,31 +29,33 @@
     <script type="text/javascript" src="jquery-3.6.0.min.js?v=$COMMIT_HASH"></script>
     <script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script>
     <script type="text/javascript" src="firework.js?v=$COMMIT_HASH"></script>
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial; padding: 0px 10px;">
-    <h2>OTA Update</h2>
-    <p>Check the <a href="https://github.com/jomjol/AI-on-the-edge-device/releases" target=_blank>Release Page</a> to see if there is an update available. </p>
-    <p>You can also automatically get notified about a release, see <a href="https://jomjol.github.io/AI-on-the-edge-device-docs/New-Releases-Notification" target=_blank>Release Notifications</a>.</p>
+    <h2>Frissítés (OTA)</h2>
+    <p>Hivatalos kiadások a <a href="https://github.com/jomjol/AI-on-the-edge-device/releases" target=_blank>kiadási oldalon</a> találhatók.
+    A magyar (hu-mod) változat csomagját a saját GitHub forkod <b>Actions</b> oldaláról töltheted le.</p>
+    <p><b>Figyelem:</b> a hivatalos csomag felülírja a magyar felületet és a hu-mod javításokat. A beállítások ilyenkor is megmaradnak.</p>
 
-    <h3>Update</h3>
-    On the <a href="https://github.com/jomjol/AI-on-the-edge-device/releases" target=_blank>Release Page</a>, pick the <i><span style="font-family:monospace">AI-on-the-edge-device__update__*.zip</span></i> file!</p>
-    <p>Alternatively the following file types are supported:</p>
+    <h3>Feltöltés</h3>
+    <p>Válaszd ki az <i><span style="font-family:monospace">AI-on-the-edge-device__update__*.zip</span></i> fájlt, kicsomagolás és átnevezés nélkül.</p>
+    <p>Ezek a fájltípusok is elfogadottak:</p>
     <ul>
-        <li><span style="font-family:monospace">*.zip</span> &rarr; Gets unpacked on the SD-Card (most top folder)</li>
-        <li><span style="font-family:monospace">*.bin</span> &rarr; gets installed onto the ESP32s program flash</li>
-        <li><span style="font-family:monospace">*.tfl/tflite</span> &rarr; Gets copied to your <i>SD-Card/config</i></li>
+        <li><span style="font-family:monospace">*.zip</span> &rarr; kicsomagolódik az SD-kártya gyökerébe</li>
+        <li><span style="font-family:monospace">*.bin</span> &rarr; felíródik az ESP32 programmemóriájába (firmware)</li>
+        <li><span style="font-family:monospace">*.tfl/tflite</span> &rarr; bemásolódik az <i>SD-kártya/config</i> mappába</li>
     </ul>
 
-    <p><b>Do not reload this page or switch to another page while the update is in progress!</b><br></p>
+    <p><b>A frissítés alatt ne töltsd újra az oldalt, és ne válts másik oldalra!</b><br></p>
 
     <form id="upload_form" enctype="multipart/form-data" method="post">
         <input type="file" accept=".bin,.zip,.tfl,.tflite" name="file_selector" id="file_selector" onchange="validate_file()"><br><br>
 
-        <button class="button" id="start_OTA_button" type="button" onclick="start_OTA()" disabled>Upload And Install</button>
+        <button class="button" id="start_OTA_button" type="button" onclick="start_OTA()" disabled>Feltöltés és telepítés</button>
         <br><br>
-        <progress id="progressBar" value="0" max="100" style="width:600px;"></progress>
-        <h3><span id="status">Status: Idle</span></h3>
+        <progress id="progressBar" value="0" max="100" style="width:100%; max-width:600px;"></progress>
+        <h3><span id="status">Állapot: várakozik</span></h3>
         <p id="loaded_n_total"></p>
     </form>
     
@@ -83,22 +85,22 @@
 
             /* Various checks on filename length and file size */
             if (fileInput.length == 0) {
-                firework.launch('No file selected!', 'danger', 30000);
+                firework.launch('Nincs fájl kiválasztva!', 'danger', 30000);
                 return;
             } else if (filename.length == 0) {
-                firework.launch('File path on server is not set!', 'danger', 30000);
+                firework.launch('A szerveren nincs megadva célútvonal!', 'danger', 30000);
                 return;
             } else if (filename.length > 100) {
-                firework.launch('Filename is too long! Max 100 characters.', 'danger', 30000);
+                firework.launch('Túl hosszú fájlnév! Legfeljebb 100 karakter.', 'danger', 30000);
                 return;
             } else if (filename.indexOf(' ') >= 0) {
-                firework.launch('Filename can not have spaces!', 'danger', 30000);
+                firework.launch('A fájlnévben nem lehet szóköz!', 'danger', 30000);
                 return;
             } else if (filename[filename.length-1] == '/') {
-                firework.launch('Filename not specified after path!', 'danger', 30000);
+                firework.launch('Hiányzik a fájlnév az útvonal után!', 'danger', 30000);
                 return;
             } else if (fileInput[0].size > MAX_FILE_SIZE) {
-                firework.launch("File size must be less than " + MAX_FILE_SIZE_STR + "!", 'danger', 30000);
+                firework.launch("A fájl mérete legfeljebb " + MAX_FILE_SIZE_STR + " lehet!", 'danger', 30000);
                 return;
             }
 
@@ -111,17 +113,17 @@
                ( /(^AI-on-the-edge-device__firmware)[a-zRC0-9()_\-.]*(\.bin$)/i.test(filename)) ||
                ( /[a-zRC0-9()_\-.]*(\.tfl$)/i.test(filename)) ||
                ( /[a-zRC0-9()_\-.]*(\.tflite$)/i.test(filename))) {
-                firework.launch('Great, the filename matches our expectations. You can now press "Upload and install".', 'success', 5000);
+                firework.launch('A fájlnév megfelelő. Most megnyomhatod a „Feltöltés és telepítés” gombot.', 'success', 5000);
             }
             /* Following filenames are acceptiod but not prefered:
              * - *.bin
              * - *.zip */
             else if (filename.endsWith(".zip") || filename.endsWith(".bin")) { // Warning but still accepted
-                firework.launch('The filename does not match the suggested filename pattern, but is nevertheless accepted. You can now press "Upload and install".', 'warning', 10000);
+                firework.launch('A fájlnév nem a megszokott formájú, de elfogadható. Most megnyomhatod a „Feltöltés és telepítés” gombot.', 'warning', 10000);
             }
             /* Any other file name format is not accepted */
             else { // invalid
-                firework.launch('The filename does not match our expectations!', 'danger', 30000);
+                firework.launch('A fájlnév nem megfelelő!', 'danger', 30000);
                 return;
             }
 
@@ -163,9 +165,9 @@
                         /* keine Reaktion, damit sich das Dokument nicht ändert */
                         upload();
                     } else if (xhttp.status == 0) {
-                        firework.launch('Server closed the connection abruptly!', 'danger', 30000);
+                        firework.launch('A szerver váratlanul bontotta a kapcsolatot!', 'danger', 30000);
                     } else {
-                        firework.launch('An error occured: ' + xhttp.responseText, 'danger', 30000);
+                        firework.launch('Hiba történt: ' + xhttp.responseText, 'danger', 30000);
                     }
                 }
             };
@@ -208,8 +210,8 @@
 
                         if (xhttp.responseText.startsWith("reboot")) { // Reboot required
                             console.log("The device will now reboot and install the update!");
-                            document.getElementById("status").innerText = "Status: Installing...";
-                            firework.launch('Upload completed and validated. The device will now reboot and install the update', 'success', 5000);
+                            document.getElementById("status").innerText = "Állapot: telepítés...";
+                            firework.launch('A feltöltés kész és ellenőrizve. Az eszköz most újraindul és telepíti a frissítést.', 'success', 5000);
                         
                             /* Tell it to reboot */
                             doRebootAfterUpdate();
@@ -228,21 +230,21 @@
                                 }
 
                                 if (action_runtime > 100) { // We reached 300 seconds but device is not ready yet
-                                    firework.launch("The device seems not do be up again, or maybe we missed it. Try to reload this page or reset the device!", 'danger', 30000);
+                                    firework.launch("Úgy tűnik, az eszköz nem indult újra (vagy lemaradtunk róla). Töltsd újra az oldalt, vagy indítsd újra az eszközt!", 'danger', 30000);
                                     clearInterval(updateTimer);
                                 }
                             }, 3000);                           
                         }
                         else // No reboot required
                         {
-                            document.getElementById("status").innerText = "Status: Update completed";
-                            firework.launch('Update completed!', 'success', 5000);
+                            document.getElementById("status").innerText = "Állapot: a frissítés kész";
+                            firework.launch('A frissítés kész!', 'success', 5000);
                             document.getElementById("file_selector").disabled = false;
                         }
                     } else if (xhttp.status == 0) {
-                        firework.launch('Server closed the connection abruptly!', 'danger', 30000);
+                        firework.launch('A szerver váratlanul bontotta a kapcsolatot!', 'danger', 30000);
                     } else {
-                        firework.launch('An error occured: ' + xhttp.responseText, 'danger', 30000);
+                        firework.launch('Hiba történt: ' + xhttp.responseText, 'danger', 30000);
                     }
                 }
             };
@@ -280,18 +282,18 @@
 
 
         function progressHandler(event) {
-            _("loaded_n_total").innerHTML = "Uploaded " + (event.loaded / 1024 / 1024).toFixed(2) + 
-                    " MB of " + (event.total / 1024/ 1024).toFixed(2) + " MB";
+            _("loaded_n_total").innerHTML = "Feltöltve: " + (event.loaded / 1024 / 1024).toFixed(2) + 
+                    " MB / " + (event.total / 1024/ 1024).toFixed(2) + " MB";
             var percent = (event.loaded / event.total) * 100;
             _("progressBar").value = Math.round(percent);
 
             if (Math.round(percent) == 100) {
                 _("progressBar").value = 0; //will clear progress bar after successful upload
                 _("loaded_n_total").innerHTML = "";
-                _("status").innerHTML = "Status: Upload completed. Validating file...";
+                _("status").innerHTML = "Állapot: feltöltve, a fájl ellenőrzése...";
             }
             else {
-                _("status").innerHTML = "Status: " + Math.round(percent) + "% uploaded...";
+                _("status").innerHTML = "Állapot: " + Math.round(percent) + "% feltöltve...";
             }
         }
 
@@ -304,12 +306,12 @@
                 md5_on_device = JSON.parse(event.target.responseText).md5;
                 validateMd5(md5_on_device, (result) => {
                     if (result == true) {
-                        _("status").innerHTML = "Status: The uploaded file is valid, installing it...";
+                        _("status").innerHTML = "Állapot: a fájl érvényes, telepítés...";
                         extract();
                     }
                     else {
-                        _("status").innerHTML = "Status: The file got corrupted! Please upload it again!";
-                        firework.launch('Upload failed, the file got corrupted! Please upload it again!', 'danger', 30000);
+                        _("status").innerHTML = "Állapot: a fájl megsérült! Töltsd fel újra!";
+                        firework.launch('A feltöltés nem sikerült, a fájl megsérült! Töltsd fel újra!', 'danger', 30000);
                         document.getElementById("start_OTA_button").disabled = false;
                     }
                 });
@@ -318,22 +320,22 @@
                 // If the firmware is to old, it will return the file sever page instead of the JSON object with the MD5 sum.
                 // In juch case just proceed to keep legacy support.
                 console.log("It seems to be a legacy firmware, installing the update without validation!");
-                _("status").innerHTML = "Status: It seems to be a legacy firmware, installing the update without validation...";
+                _("status").innerHTML = "Állapot: régi firmware, telepítés ellenőrzés nélkül...";
                 extract();
             }
         }
 
 
         function errorHandler(event) {
-            _("status").innerHTML = "Status: Upload Failed";
-            firework.launch('Upload failed!', 'danger', 30000);
+            _("status").innerHTML = "Állapot: a feltöltés nem sikerült";
+            firework.launch('A feltöltés nem sikerült!', 'danger', 30000);
             document.getElementById("file_selector").disabled = false;
         }
 
 
         function abortHandler(event) {
-            _("status").innerHTML = "Status: Upload Aborted";
-            firework.launch('Upload aborted!', 'danger', 30000);
+            _("status").innerHTML = "Állapot: a feltöltés megszakadt";
+            firework.launch('A feltöltés megszakadt!', 'danger', 30000);
             document.getElementById("file_selector").disabled = false;
         }
     </script>

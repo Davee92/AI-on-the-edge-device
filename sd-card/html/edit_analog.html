@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en">
+<html lang="hu" xml:lang="hu">
 
 <head>
     <meta charset="UTF-8" />
-    <title>Analog ROI</title>
+    <title>Mutató-területek</title>
 
     <style>
         #reboot_button {
@@ -26,48 +26,46 @@
     <script type="text/javascript" src="jquery-3.6.0.min.js?v=$COMMIT_HASH"></script>
     <script type="text/javascript" src="firework.js?v=$COMMIT_HASH"></script>
 
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial; padding: 0px 10px;">
 
-    <h2>Analog ROI</h2>
+    <h2>Mutató-területek (ROI)</h2>
     <details id="desc_details" style="font-size:16px">
-        <summary><b>CLICK HERE</b> for usage description. More infos in documentation: 
+        <summary><b>Kattints ide</b> a leírásért. Bővebben a dokumentációban (angol):
             <a href=https://jomjol.github.io/AI-on-the-edge-device-docs/ROI-Configuration/ target=_blank>ROI Configuration</a>
         </summary>
         <p>
-            <b>R</b>egion <b>O</b>f <b>I</b>nterest (ROI) for analog pointer counter can be defined on this page. If no analog pointer counter need to be 
-            processed, disable analog pointer counter processing by deselecting <b>"Analog ROI Processing"</b>.
+            Ezen az oldalon a mutatók felismerési területeit (ROI, <b>R</b>egion <b>O</b>f <b>I</b>nterest) adhatod meg. Ha nincs mit feldolgozni,
+            kapcsold ki a „Mutató-területek feldolgozása” jelölőnégyzetet.
         </p>
         <p>
-            By default one number sequence (a number seqence contains of 1-x digit ROIs + 1-x analog counter ROIs which are processed together) is 
-            predefined and already selected in the drop down <b>"Number Sequence"</b>. If you need more than one number sequence additional
-            one's can be added with the buttons next to the drop down. Each number sequence will be processed separately.
+            Alapból egy számsor van megadva és kiválasztva a <b>„Számsor”</b> listában. (Egy számsor 1–x számjegy- és 1–x mutató-területből áll,
+            amelyeket együtt dolgoz fel a rendszer.) Ha több számsor kell, a lista melletti gombokkal adhatsz hozzá. Mindegyik külön kerül feldolgozásra.
         </p>
         <p>
-            Using drag and drop by mouse of by manually entering the parameters into the given fields the analog ROIs can be positined to the analog pointer
-            counters on the reference image. To have proper ROI definition please check the documentation: 
-            <a href=https://jomjol.github.io/AI-on-the-edge-device-docs/ROI-Configuration/ target=_blank>ROI Configuration</a>. It's very important to be
-            really precise to have reliable processing. With the drop down <b>"ROI"</b> you can change between the different ROIs in the selected
-            number sequence. To create new ROIs use <b>"New ROI"</b>.
+            A területeket egérrel húzva vagy a mezőkbe írt értékekkel igazíthatod a referenciakép mutatóira. A pontos beállításhoz lásd a dokumentációt (angol):
+            <a href=https://jomjol.github.io/AI-on-the-edge-device-docs/ROI-Configuration/ target=_blank>ROI Configuration</a>.
+            A megbízható felismeréshez nagyon fontos a pontosság: a kör pontosan a mutató skáláján üljön, a közepe a mutató tengelyén.
+            A <b>„ROI”</b> listában válthatsz a számsor területei között, újat az <b>„Új ROI”</b> gombbal hozhatsz létre.
+            Ha a mutató az óramutatóval ellentétesen forog, pipáld be az „Óramutatóval ellentétes forgás (CCW)” opciót.
         </p>
         <p>
-            The order of the ROIs defines the position (and therefore the multiplication factor) within the reading sequence. The position
-            in the number sequence can be changed with the buttons <b>"Move ROI Lower"</b> and <b>"Move ROI Higher"</b>. The multiplication factor which is
-            shown below the ROI drop down is the multiplication factor of pure position/order in number sequence and the factor right-hand side to this is 
-            the additionally corrected by decimal shift setting (configuration, expert parameter, default: 0). 
+            A területek sorrendje adja a helyiértéket (szorzót) a leolvasásban. A sorrend a <b>„ROI feljebb”</b> és <b>„ROI lejjebb”</b> gombokkal változtatható.
+            A lista alatt látható szorzó csak a sorrendből adódik, a mellette lévő már a tizedesjel-eltolással (konfiguráció, haladó paraméter, alapérték: 0) korrigált érték.
         </p>
         <p>
-            After definition of digit ROIs is completed don't forget to save with the <b>"Save Config"</b> button!<br>
-            <b>NOTE:</b> There is no need to perform a reboot after every saving or step. It's sufficient to reboot after all configuration steps 
-            (reference image, alignment, ROI configuration) are completed to activate new configuration.
+            Ha végeztél, ne felejtsd el menteni a <b>„Mentés”</b> gombbal!<br>
+            <b>Megjegyzés:</b> nem kell minden mentés után újraindítani. Elég egyszer, amikor minden lépés
+            (referenciakép, igazítás, ROI-k) elkészült, hogy az új beállítás életbe lépjen.
         </p>
     </details>
     <hr />
 
     <p>   
         <input type="checkbox" id="Category_Analog_enabled" value="1"  onclick = 'EnDisableAnalog()' checked >
-            <label style="font-weight: bold; font-size: larger;" for="Category_Analog_enabled">Analog ROI Processing</label>
+            <label style="font-weight: bold; font-size: larger;" for="Category_Analog_enabled">Mutató-területek feldolgozása</label>
     </p>
 
 
@@ -81,7 +79,7 @@
         </colgroup>
 		
         <tr>
-            <td colspan="4" style="padding: 0px"><class id="Numbers_text" style="color:black;">Number Sequence:</class></td>
+            <td colspan="4" style="padding: 0px"><class id="Numbers_text" style="color:black;">Számsor:</class></td>
         </tr>
 		
         <tr>
@@ -89,9 +87,9 @@
                 <select id="Numbers_value1" onchange="numberChanged()">
                 </select>
             </td>
-            <td><input class="button" type="submit" id="newNumber" name="newNumber" onclick="newNumber()" value="New Sequence"></td>
-            <td><input class="button" type="submit" id="renameNumber" name="renameNumber" onclick="renameNumber()" value="Rename Sequence"></td> 
-            <td><input class="button" type="submit" id="removeNumber" name="removeNumber" onclick="removeNumber()" value="Delete Sequence"></td>
+            <td><input class="button" type="submit" id="newNumber" name="newNumber" onclick="newNumber()" value="Új számsor"></td>
+            <td><input class="button" type="submit" id="renameNumber" name="renameNumber" onclick="renameNumber()" value="Átnevezés"></td> 
+            <td><input class="button" type="submit" id="removeNumber" name="removeNumber" onclick="removeNumber()" value="Számsor törlése"></td>
         </tr>
     </table>
 
@@ -111,20 +109,20 @@
 		
         <tr>
             <td><select id="index" name="index" onchange="ChangeSelection()" tabindex=1></select></td>
-            <td><input class="button" type="submit" id="newROI" name="newROI" onclick="newROI()" value="New ROI"></td>
-            <td><input class="button" type="submit" id="renameROI" name="renameROI" onclick="renameROI()" value="Rename ROI"></td>	  
-            <td><input class="button" type="submit" id="deleteROI" name="deleteROI" onclick="deleteROI()" value="Delete ROI"></td>
+            <td><input class="button" type="submit" id="newROI" name="newROI" onclick="newROI()" value="Új ROI"></td>
+            <td><input class="button" type="submit" id="renameROI" name="renameROI" onclick="renameROI()" value="ROI átnevezése"></td>	  
+            <td><input class="button" type="submit" id="deleteROI" name="deleteROI" onclick="deleteROI()" value="ROI törlése"></td>
         </tr>
 		
         <tr>       
-            <td class="multiplier">Multiplier: <output type="text" id="multiplier" name="multiplier"></output><br>
-                (only based on order)
+            <td class="multiplier">Szorzó: <output type="text" id="multiplier" name="multiplier"></output><br>
+                (csak a sorrendből)
             </td>
-            <td class="multiplier">Multiplier: <output type="text" id="multiplier_decshift" name="multiplier_decshift"></output><br>
-                (order + decimal shift: <output type="text" id="decimalShift" name="decimalShift"></output>)
+            <td class="multiplier">Szorzó: <output type="text" id="multiplier_decshift" name="multiplier_decshift"></output><br>
+                (sorrend + tizedes eltolás: <output type="text" id="decimalShift" name="decimalShift"></output>)
             </td>
-            <td><input class="button" type="submit" id="movePrevious" onclick="movePrevious()" value="Move ROI Higher"></td> 
-            <td><input class="button" type="submit" id="moveNext" onclick="moveNext()" value="Move ROI Lower"></td>
+            <td><input class="button" type="submit" id="movePrevious" onclick="movePrevious()" value="ROI feljebb"></td> 
+            <td><input class="button" type="submit" id="moveNext" onclick="moveNext()" value="ROI lejjebb"></td>
         </tr>
     </table>
 
@@ -146,17 +144,17 @@
         </tr>
 		
         <tr>
-            <td colspan="3"><input type="checkbox" id="CCW" name="CCW" value="0" onclick="changeCCW()" unchecked tabindex=8><label for="CCW">Counter clockwise rotation (CCW)</label></td>
+            <td colspan="3"><input type="checkbox" id="CCW" name="CCW" value="0" onclick="changeCCW()" unchecked tabindex=8><label for="CCW">Óramutatóval ellentétes forgás (CCW)</label></td>
         </tr>		
     </table>		 
 </div>
 
 <hr>
-The following settings are only used for easier setup, they are <b>not</b> persisted on the device:<br>
-<input type="checkbox" id="showall" name="showall" value="1" onclick="draw()" checked tabindex=9><label for="showall"> Show all ROIs</label><br>
-<input type="checkbox" id="lockAspectRatio" name="lockAspectRatio" value="1" onclick="changelockAspectRatio()" checked tabindex=6><label for="lockAspectRatio"> Lock aspect ratio </label><br>
-<input type="checkbox" id="lockSizes" name="lockSizes" value="1" onclick="changelockSizes()" checked tabindex=7><label for="lockSizes"> Synchronize y, Δx and Δy between ROIs</label><br>
-<input type="checkbox" id="drawFromCenter" name="drawFromCenter" value="1" onclick="changeDrawFromCenter()" checked tabindex=8><label for="drawFromCenter"> Draw from center</label><br>
+Az alábbi opciók csak a beállítást könnyítik, az eszköz <b>nem</b> menti el őket:<br>
+<input type="checkbox" id="showall" name="showall" value="1" onclick="draw()" checked tabindex=9><label for="showall"> Összes ROI mutatása</label><br>
+<input type="checkbox" id="lockAspectRatio" name="lockAspectRatio" value="1" onclick="changelockAspectRatio()" checked tabindex=6><label for="lockAspectRatio"> Képarány rögzítése</label><br>
+<input type="checkbox" id="lockSizes" name="lockSizes" value="1" onclick="changelockSizes()" checked tabindex=7><label for="lockSizes"> y, Δx és Δy egyeztetése a ROI-k között</label><br>
+<input type="checkbox" id="drawFromCenter" name="drawFromCenter" value="1" onclick="changeDrawFromCenter()" checked tabindex=8><label for="drawFromCenter"> Rajzolás középről</label><br>
 <hr>
 
     <table>
@@ -168,9 +166,9 @@ The following settings are only used for easier setup, they are <b>not</b> persi
         </colgroup>
 		
         <tr>
-            <td colspan="3" style="vertical-align: bottom;"><b>Reference Image:</b></td>
+            <td colspan="3" style="vertical-align: bottom;"><b>Referenciakép:</b></td>
             <td>
-				<input style="font-weight:bold;" class="button" type="submit" id="saveroi" name="saveroi" onclick="SaveToConfig()" value="Save Config" tabindex=10>
+				<input style="font-weight:bold;" class="button" type="submit" id="saveroi" name="saveroi" onclick="SaveToConfig()" value="Mentés" tabindex=10>
 			</td>
         </tr>
 		
@@ -249,7 +247,7 @@ The following settings are only used for easier setup, they are <b>not</b> persi
     }
 
     function deleteROI() {
-        if (!confirm("Delete the selected ROI?")) {
+        if (!confirm("Törlöd a kijelölt ROI-t?")) {
             return; //break out of the function early because prompt was aborted
         }
 
@@ -275,7 +273,7 @@ The following settings are only used for easier setup, they are <b>not</b> persi
             _roialt = "ana";
         }
 
-        var _roinew = prompt("Please enter a name for the new ROI", _roialt);
+        var _roinew = prompt("Add meg az új ROI nevét", _roialt);
 	
         if (_roinew === null) {
             return; //break out of the function early because prompt was aborted
@@ -356,7 +354,7 @@ The following settings are only used for easier setup, they are <b>not</b> persi
         UpdateROIs();
         document.getElementById("saveroi").disabled = true;
 
-        firework.launch('Configuration saved. It will get applied after the next reboot!<br><br>\n<a id="reboot_button" onclick="doReboot()">reboot now</a>', 'success', 5000);
+        firework.launch('A konfiguráció elmentve. A következő újraindítás után lép életbe!<br><br>\n<a id="reboot_button" onclick="doReboot()">Újraindítás most</a>', 'success', 5000);
     }
 
     function ShowMultiplier() {
@@ -425,12 +423,12 @@ The following settings are only used for easier setup, they are <b>not</b> persi
         if (cofcat["Analog"]["enabled"] == false) {
             document.getElementById("Category_Analog_enabled").checked = false;
             EnDisableAnalog();
-            firework.launch('Analog ROI processing is disabled. Activate with checkbox if needed', 'warning', 10000);
+            firework.launch('A mutató-területek feldolgozása ki van kapcsolva. Szükség esetén kapcsold be a jelölőnégyzettel.', 'warning', 10000);
             return;
         }
 
         if (ROIInfo.length == 0){
-            firework.launch('No analog ROIs defined in selected number sequence', 'warning', 10000);
+            firework.launch('A kiválasztott számsorban nincs mutató-terület.', 'warning', 10000);
             document.getElementById("newROI").disabled = false;
             document.getElementById("deleteROI").disabled = true;
             document.getElementById("renameROI").disabled = true;
@@ -562,7 +560,7 @@ The following settings are only used for easier setup, they are <b>not</b> persi
         domainname = getDomainname();
 		
 		if (!loadConfig(domainname)) {
-			firework.launch('Configuration could not be loaded! Please reload the page!', 'danger', 30000);
+			firework.launch('A konfiguráció nem tölthető be! Töltsd újra az oldalt!', 'danger', 30000);
 			return;
 		}
 	
@@ -643,7 +641,7 @@ The following settings are only used for easier setup, they are <b>not</b> persi
     function renameNumber() {
         var sel = document.getElementById("Numbers_value1");
         var _delete= sel.options[sel.selectedIndex].text;
-        var _numbernew = prompt("Please enter a new name for the selected number sequence", _delete);
+        var _numbernew = prompt("Add meg a kijelölt számsor új nevét", _delete);
         if (_numbernew === null) {
             return; //break out of the function early because prompt was aborted
         }
@@ -659,7 +657,7 @@ The following settings are only used for easier setup, they are <b>not</b> persi
     }
 
     function newNumber() {
-        var _numbernew = prompt("Please enter a name for the new number sequence", "name");
+        var _numbernew = prompt("Add meg az új számsor nevét", "name");
         if (_numbernew === null) {
             return; //break out of the function early because prompt was aborted
         }
@@ -675,9 +673,9 @@ The following settings are only used for easier setup, they are <b>not</b> persi
     }
 
     function removeNumber() {
-        if (confirm("The entire number sequence will be removed (digit + analog parts). " +
-                "To remove single ROI of the number sequence, use \"Delete ROI\" instead.\n" +
-                "Do you really want to proceed?")) {
+        if (confirm("A teljes számsor törlődik (számjegyek és mutatók is). " +
+                "Egyetlen ROI törléséhez a „ROI törlése” gombot használd.\n" +
+                "Biztosan folytatod?")) {
             var sel = document.getElementById("Numbers_value1");
             var _delete= sel.options[sel.selectedIndex].text;
             erg = DeleteNUMBER(_delete);
@@ -922,7 +920,7 @@ The following settings are only used for easier setup, they are <b>not</b> persi
         sel = document.getElementById("index");
         _roialt= sel.options[sel.selectedIndex].text;
 
-        var _roinew = prompt("Please enter a new name for the selected ROI", _roialt);
+        var _roinew = prompt("Add meg a kijelölt ROI új nevét", _roialt);
         if (_roinew === null) {
             return; //break out of the function early because prompt was aborted
         }

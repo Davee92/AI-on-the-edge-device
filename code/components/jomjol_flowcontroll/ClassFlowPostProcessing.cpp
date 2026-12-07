@@ -72,6 +72,7 @@ string ClassFlowPostProcessing::getJsonFromNumber(int i, std::string _lineend) {
         json += "    \"rate\": \"\"," + _lineend;
     }
 
+    json += "    \"correction\": \"" + NUMBERS[i]->CorrectionText + "\"," + _lineend;
     json += "    \"timestamp\": \"" + NUMBERS[i]->timeStamp + "\"" + _lineend;
     json += "  }" + _lineend;
 
@@ -730,6 +731,7 @@ void ClassFlowPostProcessing::InitNUMBERS() {
         _number->PreValue = 0; // last value read out well
         _number->ReturnPreValue = "";
         _number->ErrorMessageText = ""; // Error message for consistency check
+        _number->CorrectionText = "";
 
         _number->Nachkomma = _number->AnzahlAnalog;
 
@@ -808,6 +810,7 @@ bool ClassFlowPostProcessing::doFlow(string zwtime) {
         NUMBERS[j]->ReturnValue = "";
         NUMBERS[j]->ReturnChangeAbsolute = RundeOutput(0.0, NUMBERS[j]->Nachkomma); // always reset change absolute
         NUMBERS[j]->ErrorMessageText = "";
+        NUMBERS[j]->CorrectionText = "";
         NUMBERS[j]->Value = -1;
 
         // calculate time difference
@@ -1221,6 +1224,7 @@ void ClassFlowPostProcessing::correctAmbiguousDigit(int _number, const std::stri
 
     NUMBERS[_number]->Value = correctedValue;
     NUMBERS[_number]->ReturnValue = RundeOutput(correctedValue, NUMBERS[_number]->Nachkomma);
+    NUMBERS[_number]->CorrectionText = "digit " + std::to_string(used.index + 1) + ": " + std::to_string(used.chosen) + " -> " + std::to_string(used.alternative);
 }
 
 double ClassFlowPostProcessing::checkDigitConsistency(double input, int _decilamshift, bool _isanalog, double _preValue) {

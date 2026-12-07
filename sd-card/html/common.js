@@ -47,11 +47,11 @@ function LoadHostname() {
     xhttp.addEventListener('load', function(event) {
         if (xhttp.status >= 200 && xhttp.status < 300) {
             hostname = xhttp.responseText;
-                document.title = hostname + " - AI on the edge";
-                document.getElementById("id_title").innerHTML  = "Digitizer - AI on the edge - " + hostname;
+                document.title = hostname + " – Mérőóra-leolvasó";
+                document.getElementById("id_title").textContent = hostname;
         } 
         else {
-                console.warn(request.statusText, request.responseText);
+                console.warn(xhttp.statusText, xhttp.responseText);
         }
     });
 
@@ -84,7 +84,7 @@ function LoadFwVersion() {
             compareVersions();
         } 
         else {
-            console.warn(request.statusText, request.responseText);
+            console.warn(xhttp.statusText, xhttp.responseText);
             fwVersion = "NaN";
         }
     });
@@ -110,7 +110,7 @@ function LoadWebUiVersion() {
             compareVersions();
         } 
         else {
-            console.warn(request.statusText, request.responseText);
+            console.warn(xhttp.statusText, xhttp.responseText);
             webUiVersion = "NaN";
         }
     });
@@ -139,8 +139,55 @@ function compareVersions() {
     console.log("FW Hash: " + fWGitHash + ", Web UI Hash: " + webUiHash);
     
     if (fWGitHash != webUiHash) {
-        firework.launch("The version of the web interface (" + webUiHash + 
-            ") does not match the firmware version (" + 
-            fWGitHash + ")! It is suggested to keep them on the same version!", 'warning', 30000);
+        firework.launch("A webes felület verziója (" + webUiHash +
+            ") eltér a firmware verziójától (" +
+            fWGitHash + ")! Érdemes azonos verziót használni.", 'warning', 30000);
     }
+}
+
+
+/* Hungarian texts for firmware status and error strings (the firmware keeps them in English for MQTT/API users) */
+var huStatusMap = [
+    ["Flow task not yet created", "A leolvasó folyamat még nem indult el"],
+    ["Initialization (delayed)", "Indulás (késleltetve)"],
+    ["Initialization", "Indulás"],
+    ["Flow finished", "Kör befejezve"],
+    ["Take Image", "Kép készítése"],
+    ["Aligning", "Igazítás"],
+    ["Digitization of ROIs", "Felismerés"],
+    ["Post-Processing", "Utófeldolgozás"],
+    ["Sending MQTT", "MQTT küldés"],
+    ["Sending InfluxDBv2", "InfluxDBv2 küldés"],
+    ["Sending InfluxDB", "InfluxDB küldés"],
+    ["Sending Webhook", "Webhook küldés"]
+];
+
+function huStatus(text) {
+    for (var i = 0; i < huStatusMap.length; i++) {
+        if (text.indexOf(huStatusMap[i][0]) == 0) {
+            return huStatusMap[i][1] + text.substring(huStatusMap[i][0].length);
+        }
+    }
+    return text;
+}
+
+function huError(text) {
+    if (text == "" || text == "no error") {
+        return "";
+    }
+    return text.trim()
+        .replace(/ - Read: +- /g, " - ")         // empty "Read:" field
+        .replace(/Neg\. Rate/g, "Negatív változás")
+        .replace(/Rate too high/g, "Túl nagy változás")
+        .replace(/ - Read:/g, ", leolvasva:")
+        .replace(/ - Raw:/g, ", nyers:")
+        .replace(/ - Pre:/g, ", előző:")
+        .replace(/ - Rate:/g, ", változás:")
+        .replace(/ +- /g, ", ");
+}
+
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
 }

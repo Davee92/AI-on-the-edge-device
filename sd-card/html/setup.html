@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
 <head>
-<title>AI on the edge</title>
+<title>Mérőóra-leolvasó – beállítás</title>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -62,6 +62,7 @@ body, html {
         obj.style.height = obj.contentWindow.document.documentElement.scrollHeight + 20 + 'px';
     }
 </script>
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial">
@@ -70,8 +71,8 @@ body, html {
         <tr>
             <td style="padding-right: 10px;"><img src="favicon.ico?v=$COMMIT_HASH"></td>
             <td>
-                <h1> Digitizer - AI on the edge - Initial setup</h1>
-                <h2>An ESP32 all inclusive neural network recognition system for meter Digitization</h2>
+                <h1>Mérőóra-leolvasó – első beállítás</h1>
+                <h2>ESP32-alapú, neurális hálós mérőóra-leolvasó</h2>
             </td>
         </tr>
     </table>
@@ -84,12 +85,12 @@ body, html {
         </colgroup>
         <tr>
             <td>
-                <button class="button" id="restart" name="restart" onclick="clickStart()">Restart Setup</button>
-                <button class="button" id="previous" name="previous" onclick="clickPrevious()">Previous Step</button>
-                <button class="button" id="next" name="next" onclick="clickNext()">Next Step</button>
-                <button class="button" id="skip" name="skip" onclick="clickAbort()">Abort Setup</button>
+                <button class="button" id="restart" name="restart" onclick="clickStart()">Újrakezdés</button>
+                <button class="button" id="previous" name="previous" onclick="clickPrevious()">Előző lépés</button>
+                <button class="button" id="next" name="next" onclick="clickNext()">Következő lépés</button>
+                <button class="button" id="skip" name="skip" onclick="clickAbort()">Beállítás megszakítása</button>
             </td>
-            <td style="padding-left:10px;">Setup Progress:<br><progress id="progressBar" value="0" max="7" style="width:120px;"></progress></td>
+            <td style="padding-left:10px;">Haladás:<br><progress id="progressBar" value="0" max="7" style="width:120px;"></progress></td>
             <td style="padding-left:10px; padding-top: 10px; padding-right: 5px; float:right;">
                 <output id="rssi" name="rssi"></output>
             </td>
@@ -315,19 +316,19 @@ body, html {
 				var _rsp = xhttp.responseText;
 				
 				if (_rsp >= -55) {
-					document.getElementById('rssi').value = ("WIFI Signal: Excellent (" + _rsp + "dBm)");
+					document.getElementById('rssi').value = ("WiFi jel: kiváló (" + _rsp + "dBm)");
 				}
 				else if (_rsp < -55 && _rsp >= -67) {
-					document.getElementById('rssi').value = ("WIFI Signal: Good (" + _rsp + "dBm)");
+					document.getElementById('rssi').value = ("WiFi jel: jó (" + _rsp + "dBm)");
 				}
 				else if (_rsp < -67 && _rsp >= -78) {
-					document.getElementById('rssi').value = ("WIFI Signal: Fair (" + _rsp + "dBm)");
+					document.getElementById('rssi').value = ("WiFi jel: közepes (" + _rsp + "dBm)");
 				}
 				else if (_rsp < -78 && _rsp >= -85) {
-					document.getElementById('rssi').value = ("WIFI Signal: Weak (" + _rsp + "dBm)");
+					document.getElementById('rssi').value = ("WiFi jel: gyenge (" + _rsp + "dBm)");
 				}
 				else {
-					document.getElementById('rssi').value = ("WIFI Signal: Unreliable (" + _rsp + "dBm)");
+					document.getElementById('rssi').value = ("WiFi jel: megbízhatatlan (" + _rsp + "dBm)");
 				}
 			}
 		}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
     <head>
-        <title>Log Viewer</title>
+        <title>Napló</title>
         
         <style>
             html,
@@ -40,19 +40,20 @@
             }
         </style>
         <script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script> 
-    </head>
+        <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
+</head>
     <body>
         <div class="box">
             <div class="row header">
-                <button class="button" onClick="reload();">Reload</button>
-                <button class="button" onClick="window.open(getDomainname() + '/logfileact');">Show Full Log</button>
-                <button class="button" onClick="window.location.href = getDomainname() + '/fileserver/log/message/'">Show Older Log Files</button>
+                <button class="button" onClick="reload();">Újratöltés</button>
+                <button class="button" onClick="window.open(getDomainname() + '/logfileact');">Teljes napló</button>
+                <button class="button" onClick="window.location.href = getDomainname() + '/fileserver/log/message/'">Régebbi naplófájlok</button>
             </div>
-            <div class="row content" id="log"><br><br><br><b>Loading logfile, please wait...</b></div>
+            <div class="row content" id="log"><br><br><br><b>Napló betöltése, kérlek várj...</b></div>
             <div class="row footer">
-                <button class="button" onClick="reload();">Reload</button>
-                <button class="button" onClick="window.open(getDomainname() + '/logfileact');">Show Full Log</button>
-                <button class="button" onClick="window.location.href = getDomainname() + '/fileserver/log/message/'">Show Older Log Files</button>
+                <button class="button" onClick="reload();">Újratöltés</button>
+                <button class="button" onClick="window.open(getDomainname() + '/logfileact');">Teljes napló</button>
+                <button class="button" onClick="window.location.href = getDomainname() + '/fileserver/log/message/'">Régebbi naplófájlok</button>
             </div>
           </div>
     </body>
@@ -60,7 +61,7 @@
     <script>  
         function reload() {
           //  document.getElementById('log').innerHTML += "<br><b>Reloading...<b><br><br>";
-            document.getElementById('log').innerHTML += "<b>Reloading...</b>";
+            document.getElementById('log').innerHTML += "<b>Újratöltés...</b>";
             window.scrollBy(0,document.body.scrollHeight);
             funcRequest(getDomainname() + '/log');
         } 
@@ -91,7 +92,7 @@
             await fetch(url)
             .then((res) => {
                 if (!res.ok) {
-                    document.getElementById("log").innerHTML = "HTTP error " + res.status;
+                    document.getElementById("log").innerHTML = "HTTP hiba " + res.status;
                 }
 
                 return res.text();

@@ -1,0 +1,140 @@
+/* Shared look for all pages (hu-mod). Loaded last in <head>, sets colors and typography only. */
+:root {
+    --bg: #F3F5F7;
+    --surface: #FFFFFF;
+    --border: #E1E6EB;
+    --border-strong: #CBD3DB;
+    --ink: #12181F;
+    --ink-2: #3A4654;
+    --muted: #5B6775;
+    --accent: #1B5FC9;
+    --accent-hover: #144A9E;
+    --accent-soft: #E9F0FB;
+    --warn: #B45309;
+    --warn-ink: #5A3A00;
+    --warn-bg: #FFF8EC;
+    --ok: #1E7A45;
+    --danger: #B42318;
+    --danger-bg: #FEF3F2;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+}
+
+html, body {
+    font-family: var(--font) !important;
+    color: var(--ink);
+}
+
+body {
+    background: var(--surface);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+h2 { font-size: 18px; font-weight: 600; color: var(--ink); }
+h3 { font-size: 16px; font-weight: 600; color: var(--ink); }
+h4 { font-size: 15px; font-weight: 600; }
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+hr { border: 0; border-top: 1px solid var(--border); }
+
+table { border-color: var(--border); }
+th { color: var(--ink-2); }
+td { color: var(--ink); }
+
+input[type=text], input[type=number], input[type=password], input[type=time], input[type=date], select, textarea {
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 6px 8px;
+}
+
+input:focus, select:focus, textarea:focus, button:focus-visible, .button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+input:invalid, input:out-of-range {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+}
+
+button, input[type=button], input[type=submit], .button {
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    color: #FFFFFF !important;
+    background: var(--accent);
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    min-height: 36px;
+    cursor: pointer;
+}
+
+button:hover, input[type=button]:hover, input[type=submit]:hover, .button:hover {
+    background: var(--accent-hover);
+}
+
+button:disabled, input[type=button]:disabled, input[type=submit]:disabled, .button:disabled {
+    background: var(--border-strong);
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+.expert { background-color: var(--warn-bg) !important; }
+
+/* Reusable pieces for the new pages */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+}
+
+.label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.mono { font-family: var(--mono); }
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.pill.ok { background: #E8F5EE; color: var(--ok); }
+.pill.warn { background: #FFF4E0; color: #8A4B00; }
+.pill.err { background: var(--danger-bg); color: var(--danger); }
+
+.notice {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+}
+
+.btn-secondary {
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--border-strong) !important;
+}
+.btn-secondary:hover { background: var(--bg) !important; }

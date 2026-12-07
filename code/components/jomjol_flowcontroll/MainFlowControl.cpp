@@ -627,6 +627,41 @@ esp_err_t handler_wasserzaehler(httpd_req_t *req)
 
         httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
 
+        // ROI images and values of the previous round as JSON, for the recognition page
+        if (std::string(_query).find("roijson") != std::string::npos)
+        {
+            httpd_resp_set_type(req, "application/json");
+
+            std::string json = "{\"status\":\"" + flowctrl.getActStatus() + "\",\"round\":" + std::to_string(countRounds) + ",";
+
+            for (int part = 0; part < 2; ++part)
+            {
+                std::vector<HTMLInfo *> info = (part == 0) ? flowctrl.GetAllDigit() : flowctrl.GetAllAnalog();
+                json += (part == 0) ? "\"digits\":[" : "\"analog\":[";
+
+                for (int i = 0; i < info.size(); ++i)
+                {
+                    std::string val = "null";
+
+                    if ((info[i]->val >= 0) && (info[i]->val < 10))
+                    {
+                        char buf[16];
+                        snprintf(buf, sizeof(buf), "%.1f", info[i]->val);
+                        val = buf;
+                    }
+
+                    json += std::string(i > 0 ? "," : "") + "{\"file\":\"" + info[i]->filename + "\",\"val\":" + val + "}";
+                    delete info[i];
+                }
+
+                json += (part == 0) ? "]," : "]";
+            }
+
+            json += "}";
+            httpd_resp_send(req, json.c_str(), json.length());
+            return ESP_OK;
+        }
+
         if (_all)
         {
             httpd_resp_set_type(req, "text/plain");

@@ -59,6 +59,7 @@ struct NumberPost {
     string ReturnValue;         // valueStr; corrected return value, if necessary with error message
     string ReturnPreValue;      // lastValidValueStr; corrected return value without error message
     string ErrorMessageText;    // errorMessage; Error message for consistency checks
+    string CorrectionText;      // set when correctAmbiguousDigit() changed a digit in this round
     int AnzahlAnalog;           // numAnalogRoi; number of analog ROIs used in this sequence
     int AnzahlDigit;          // numDigitRoi; number of digit ROIs used in this sequence
     int DecimalShift;           // decimalShift; each increment shifts the decimal separator by one digit; value=value*10^decimalShift; pos. value shifts to the right

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="hu" xml:lang="hu">
+<head>
+    <title>Felismerés részletei</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
+    <style>
+        body { margin: 0; background: var(--bg); }
+        .page { max-width: 1240px; margin: 0 auto; box-sizing: border-box; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 18px; }
+        .head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+        .head h1 { margin: 0; font-size: 24px; }
+        .sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+        .card h2 { margin: 0 0 16px; font-size: 16px; }
+        .digits { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+        .dials { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+        .roi { border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; gap: 10px; background: var(--surface); }
+        .roi.digit { flex-direction: column; align-items: center; text-align: center; }
+        .roi.dial { align-items: center; }
+        .roi.fix { border-color: #F0B866; background: var(--warn-bg); }
+        .roi.bad { border-color: #F3B4AE; background: var(--danger-bg); }
+        .roi .name { font-size: 12px; font-weight: 600; color: var(--muted); }
+        .roi .res { font-family: var(--mono); font-weight: 700; font-size: 28px; line-height: 1; }
+        .roi .model { font-size: 12px; color: var(--ink-2); }
+        .roi .note { font-size: 12px; font-weight: 600; }
+        .roi.digit img { height: 96px; max-width: 100%; border-radius: 6px; image-rendering: pixelated; }
+        .roi.dial img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; image-rendering: pixelated; }
+        .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+        ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+        .full img { width: 100%; max-width: 800px; border-radius: 10px; display: block; }
+        .empty { font-size: 13px; color: var(--muted); }
+        @media (max-width: 600px) { .page { padding: 16px 14px 28px; } }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="head">
+        <div>
+            <h1>Felismerés részletei</h1>
+            <p class="sub" id="info">Betöltés…</p>
+        </div>
+        <button type="button" onclick="load()">Frissítés</button>
+    </div>
+
+    <div class="card">
+        <h2>Számjegyek</h2>
+        <div class="digits" id="digits"><div class="empty">Betöltés…</div></div>
+    </div>
+
+    <div class="card" id="dialCard">
+        <h2>Mutatók</h2>
+        <div class="dials" id="dials"><div class="empty">Betöltés…</div></div>
+    </div>
+
+    <div class="grid2">
+        <div class="card">
+            <h2>Döntés</h2>
+            <ol id="steps"></ol>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px">
+            <h2 style="margin: 0">Ha gyakran téved</h2>
+            <div class="notice" style="background: var(--bg); color: var(--ink-2)">
+                <div>Kapcsold be a kivágott képek mentését (<b>Konfiguráció → Digits / Analog → ROIImagesLocation</b>).
+                Pár nap után ezekből látszik, melyik terület és milyen helyzet okozza a hibát, és ezekből saját modell is tanítható.</div>
+            </div>
+            <div class="notice" style="background: var(--bg); color: var(--ink-2)">
+                <div>Becsillanásnál csökkentsd a LED fényerejét (<b>Referenciakép, kamera</b>), vagy tegyél diffúzort a LED elé.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card full">
+        <h2>Teljes kép</h2>
+        <img id="full" alt="A mérőóra képe a felismerési területekkel">
+    </div>
+</div>
+
+<script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script>
+<script type="text/javascript">
+    var domain = getDomainname();
+
+    function fmt(v) { return v === null ? "–" : String(v).replace(".", ","); }
+
+    function getJson(path) {
+        return fetch(domain + path, { cache: "no-store" }).then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+        });
+    }
+
+    function img(file) {
+        return domain + "/img_tmp/" + encodeURIComponent(file) + "?t=" + Date.now();
+    }
+
+    function roiName(file) {
+        return file.replace(/\.jpg$/, "").replace(/^main_/, "");
+    }
+
+    function render(roi, json) {
+        var names = Object.keys(json);
+        var n = names.length ? json[names[0]] : null;
+        var raw = n ? String(n.raw).replace(".", "") : "";
+        var corr = n && n.correction ? /digit (\d+): (\d) -> (\d)/.exec(n.correction) : null;
+
+        document.getElementById("info").textContent = "Állapot: " + huStatus(roi.status) + " · kör: " + roi.round;
+
+        var html = "";
+        roi.digits.forEach(function (d, i) {
+            var shown = raw.charAt(i) || "–";
+            var cls = "", note = "", color = "var(--ok)";
+
+            if (corr && +corr[1] == i + 1) {
+                shown = corr[3];
+                cls = " fix";
+                note = "Javítva " + corr[2] + " → " + corr[3];
+                color = "#8A4B00";
+            }
+            else if (d.val === null || shown == "N") {
+                cls = " bad";
+                note = "Nem felismerhető";
+                color = "var(--danger)";
+            }
+            else {
+                var frac = Math.round((d.val % 1) * 10);
+                note = (frac >= 3 && frac <= 7) ? "Átfordulóban" : "Biztos";
+                color = (frac >= 3 && frac <= 7) ? "var(--muted)" : "var(--ok)";
+            }
+
+            html += '<div class="roi digit' + cls + '">' +
+                '<div class="name">' + escapeHtml(roiName(d.file)) + '</div>' +
+                '<img src="' + img(d.file) + '" alt="' + escapeHtml(roiName(d.file)) + ' kivágott képe">' +
+                '<div class="res">' + escapeHtml(shown) + '</div>' +
+                '<div class="model">modell: <span class="mono">' + fmt(d.val) + '</span></div>' +
+                '<div class="note" style="color: ' + color + '">' + note + '</div></div>';
+        });
+        document.getElementById("digits").innerHTML = html || '<div class="empty">Nincs számjegy-terület beállítva.</div>';
+
+        html = "";
+        roi.analog.forEach(function (a) {
+            html += '<div class="roi dial' + (a.val === null ? " bad" : "") + '">' +
+                '<img src="' + img(a.file) + '" alt="' + escapeHtml(roiName(a.file)) + ' kivágott képe">' +
+                '<div style="display: flex; flex-direction: column; gap: 4px">' +
+                '<div class="name">' + escapeHtml(roiName(a.file)) + '</div>' +
+                '<div class="res" style="font-size: 24px">' + fmt(a.val) + '</div></div></div>';
+        });
+        document.getElementById("dials").innerHTML = html;
+        document.getElementById("dialCard").style.display = roi.analog.length ? "" : "none";
+
+        var steps = [];
+        if (n) {
+            steps.push("Nyers leolvasás: <span class=\"mono\">" + escapeHtml(fmt(n.raw)) + "</span>");
+            if (corr) {
+                steps.push("A " + corr[1] + ". számjegy félúton állt, miközben a mögötte lévő számjegy nem fordult – ez nem lehet valós.");
+                steps.push("A másik jelölttel (" + corr[3] + ") az érték átmegy az ellenőrzéseken, ezért ez lett elfogadva.");
+            }
+            if (huError(n.error)) {
+                steps.push("<span style=\"color: var(--danger)\">Elvetve: " + escapeHtml(huError(n.error)) + "</span>");
+            }
+            else if (n.value !== "") {
+                steps.push("<b>Elfogadott érték: <span class=\"mono\">" + escapeHtml(fmt(n.value)) + "</span></b>");
+            }
+        }
+        document.getElementById("steps").innerHTML = steps.map(function (s) { return "<li>" + s + "</li>"; }).join("") ||
+            '<li class="empty">Még nincs befejezett kör.</li>';
+
+        document.getElementById("full").src = img("alg_roi.jpg");
+    }
+
+    function load() {
+        Promise.all([getJson("/value?roijson"), getJson("/json").catch(function () { return {}; })])
+            .then(function (r) { render(r[0], r[1]); })
+            .catch(function () {
+                document.getElementById("info").textContent = "Az adatok még nem érhetők el. Várd meg az első kör végét.";
+            });
+    }
+
+    load();
+</script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en">
+<html lang="hu" xml:lang="hu">
 
 <head>
     <meta charset="UTF-8" />
-    <title>Alignment markers</title>
+    <title>Igazítási jelölők</title>
  
     <style>
         h1 {font-size: 2em;}
@@ -99,6 +99,7 @@
     <script type="text/javascript" src="jquery-3.6.0.min.js?v=$COMMIT_HASH"></script>
     <script type="text/javascript" src="firework.js?v=$COMMIT_HASH"></script>
 
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial; padding: 0px 10px;">
@@ -106,25 +107,25 @@
         <div id="overlaytext"></div>
     </div>
 	
-    <h2>Alignment Markers</h2>
+    <h2>Igazítási jelölők</h2>
     <details id="desc_details" style="font-size:16px">
-        <summary><b>CLICK HERE</b> for usage description. More infos in documentation:   
+        <summary><b>Kattints ide</b> a leírásért. Bővebben a dokumentációban (angol):
             <a href=https://jomjol.github.io/AI-on-the-edge-device-docs/Alignment/ target=_blank>Alignment</a>
         </summary>
         <p>
-            Two alignment markers with clear contour and proper contrast are needed to identify unique "fix points" on the image. 
-            The marker area should be not be part of the variable area of ROI evaluation. Please find more information in documenation:
-            <a href=https://jomjol.github.io/AI-on-the-edge-device-docs/Alignment/ target=_blank>Alignment</a>
+            Két, jól körülhatárolt és kontrasztos jelölő kell, amelyek egyértelmű „fix pontok” a képen.
+            A jelölő ne essen a leolvasott, változó területekre. A két jelölő legyen egymástól minél távolabb (pl. átlósan),
+            mert így pontosabb az elforgatás számítása.
         </p>
         <p>
-            Select an alignment marker area using drag and dop feature by mouse operation or by manually entering the coordinates and sizes in the fields below the image.
-            After you selected a suitable first alignment marker area, push the <b>"Update Marker"</b> button. Switch to second alignment marker with <b>"Marker"</b>
-            and repeat the procedure.
+            Jelöld ki a jelölő területét egérrel húzva, vagy add meg a koordinátákat és a méretet a kép alatti mezőkben.
+            Ha megvan az első jelölő, nyomd meg a <b>„Jelölő frissítése”</b> gombot. Utána a <b>„Jelölő”</b> listában válts a másodikra,
+            és ismételd meg.
         </p>
         <p>
-            After definition of both alignment marker is completed don't forget to save with the <b>"Save New Marker"</b> button!<br>
-            <b>NOTE:</b> There is no need to perform a reboot after every saving or step. It's sufficient to reboot after all configuration steps 
-            (reference image, alignment, ROI configuration) are completed to activate new configuration.
+            Ha mindkét jelölő kész, ne felejtsd el menteni az <b>„Új jelölők mentése”</b> gombbal!<br>
+            <b>Megjegyzés:</b> nem kell minden mentés után újraindítani. Elég egyszer, amikor minden lépés
+            (referenciakép, igazítás, ROI-k) elkészült, hogy az új beállítás életbe lépjen.
         </p>
     </details>
     <hr />
@@ -137,19 +138,19 @@
         </colgroup>
 	
         <tr>
-            <td>Marker: 
+            <td>Jelölő: 
                 <select id="index" name="reference" onchange="ChangeSelection()">
-                    <option value="0" selected>Marker 1</option>
-                    <option value="1" >Marker 2</option>
+                    <option value="0" selected>1. jelölő</option>
+                    <option value="1" >2. jelölő</option>
                 </select>
             </td>
-            <td colspan="2" style="padding-left: 22px; color: grey;">Filename: <output type="text" name="name" id="name" onchange="namechanged()"></td>
+            <td colspan="2" style="padding-left: 22px; color: grey;">Fájlnév: <output type="text" name="name" id="name" onchange="namechanged()"></td>
         </tr>
 	  
         <tr>
             <td style="padding-top: 10px">x: <input type="number" name="refx" id="refx" step=1 onchange="valuemanualchanged()"></td>
             <td style="padding-top: 10px">dx: <input type="number" name="refdx" id="refdx" step=1 onchange="valuemanualchanged()"></td>
-            <td rowspan="2" style="padding-top: 10px;"><button style="color:black;" type="button" class="button" id="updatemarker" onclick="CutOutReference()">Update Marker</button></td>	
+            <td rowspan="2" style="padding-top: 10px;"><button style="color:black;" type="button" class="button" id="updatemarker" onclick="CutOutReference()">Jelölő frissítése</button></td>	
         </tr>
 	  
         <tr>
@@ -158,9 +159,9 @@
         </tr>
 	  
         <tr>
-            <td style="vertical-align: bottom;">Selected Image Area:</td>
-            <td style="vertical-align: bottom;">Resulting Marker:</td>
-            <td><button style="color:black;" type="button" class="button" id="enhancecontrast" onclick="EnhanceContrast()">Enhance Image Contrast</button></td>	
+            <td style="vertical-align: bottom;">Kijelölt terület:</td>
+            <td style="vertical-align: bottom;">Kapott jelölő:</td>
+            <td><button style="color:black;" type="button" class="button" id="enhancecontrast" onclick="EnhanceContrast()">Kontraszt javítása</button></td>	
         </tr> 
 	  
         <tr>
@@ -169,10 +170,10 @@
         </tr>
 	  
         <tr>
-            <td style="vertical-align:bottom;"><b>Reference Image:</b></td>
+            <td style="vertical-align:bottom;"><b>Referenciakép:</b></td>
             <td></td>
             <td>
-                <button style="font-weight:bold; color:black;" type="submit" class="button" id="savemarker" onclick="SaveToConfig()">Save New Marker</button>
+                <button style="font-weight:bold; color:black;" type="submit" class="button" id="savemarker" onclick="SaveToConfig()">Új jelölők mentése</button>
             </td>
         </tr>
 	  
@@ -223,7 +224,7 @@
 
         function SaveToConfig() {
             document.getElementById("overlay").style.display = "block";
-            document.getElementById("overlaytext").innerHTML = "Save Alignment Marker...";
+            document.getElementById("overlaytext").innerHTML = "Jelölők mentése...";
 
             function sleep(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
@@ -255,7 +256,7 @@
                     EnDisableItem(false, "enhancecontrast", true);
 
                     document.getElementById("overlay").style.display = "none";
-                    firework.launch('Alignment marker saved. They will get applied after the next reboot!<br><br>\n<a id="reboot_button" onclick="doReboot()">reboot now</a>', 'success', 5000);
+                    firework.launch('A jelölők elmentve. A következő újraindítás után lépnek életbe!<br><br>\n<a id="reboot_button" onclick="doReboot()">Újraindítás most</a>', 'success', 5000);
                     return;
                 }
             }
@@ -268,7 +269,7 @@
 
         function EnhanceContrast() {
             document.getElementById("overlay").style.display = "block";
-            document.getElementById("overlaytext").innerHTML = "Enhancing Image Contrast...";
+            document.getElementById("overlaytext").innerHTML = "Kontraszt javítása...";
 
             refInfo[aktindex]["name"] = document.getElementById("name").value;
             refInfo[aktindex]["x"] = document.getElementById("refx").value;
@@ -287,7 +288,7 @@
                 while (true) {
                     if (durchlaufe > 10) {
                         document.getElementById("overlay").style.display = "none";
-                        firework.launch('Enhancing Image Contrast aborted, timeout!', 'danger', 5000);
+                        firework.launch('A kontrasztjavítás időtúllépés miatt megszakadt!', 'danger', 5000);
                         return;
                     }
 		
@@ -316,7 +317,7 @@
                         }
                         catch (error){}
 
-                        document.getElementById("overlaytext").innerHTML = "Device is busy, waiting until the Digitization Round got completed (this can take several minutes)...<br><br>Current step: " + xhttp.responseText;
+                        document.getElementById("overlaytext").innerHTML = "Az eszköz foglalt, megvárjuk az aktuális leolvasási kör végét (ez több percig is tarthat)...<br><br>Aktuális lépés: " + huStatus(xhttp.responseText);
                         console.log("Device is busy, waiting 5s then checking again...");
                         await sleep(5000);
                     }
@@ -430,7 +431,7 @@
             EnDisableItem(false, "enhancecontrast", true);
 
             if (!loadConfig(domainname)) {
-                firework.launch('Configuration could not be loaded! Please reload the page!', 'danger', 30000);
+                firework.launch('A konfiguráció nem tölthető be! Töltsd újra az oldalt!', 'danger', 30000);
                 return;
             }
 
@@ -462,7 +463,7 @@
 
         function CutOutReference(){
             document.getElementById("overlay").style.display = "block";
-            document.getElementById("overlaytext").innerHTML = "Updating marker...";
+            document.getElementById("overlaytext").innerHTML = "Jelölő frissítése...";
 
             refInfo[aktindex]["x"] = document.getElementById("refx").value;
             refInfo[aktindex]["y"] = document.getElementById("refy").value; 
@@ -480,7 +481,7 @@
                 while (true) {
                     if (durchlaufe > 10) {
                         document.getElementById("overlay").style.display = "none";
-                        firework.launch('Updating marker aborted, timeout!', 'danger', 5000);
+                        firework.launch('A jelölő frissítése időtúllépés miatt megszakadt!', 'danger', 5000);
                         return;
                     }
 
@@ -517,7 +518,7 @@
                         }
                         catch (error){}
 
-                        document.getElementById("overlaytext").innerHTML = "Device is busy, waiting until the Digitization Round got completed (this can take several minutes)...<br><br>Current step: " + xhttp.responseText;
+                        document.getElementById("overlaytext").innerHTML = "Az eszköz foglalt, megvárjuk az aktuális leolvasási kör végét (ez több percig is tarthat)...<br><br>Aktuális lépés: " + huStatus(xhttp.responseText);
                         console.log("Device is busy, waiting 5s then checking again...");
                         await sleep(5000);
                     }

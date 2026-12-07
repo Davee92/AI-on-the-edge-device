@@ -1,11 +1,13 @@
 /* Firework JS */
 .firework {
-  background-color: #888;
-  border-color: #888;
-  border-radius: 6px;
+  background-color: #3A4654;
+  border-color: #3A4654;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(18, 24, 31, 0.18);
   color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   left: 10%;
-  padding: 5px;
+  padding: 10px 14px;
   position: fixed;
   opacity: 0;
   text-align: center;
@@ -14,7 +16,7 @@
   min-width:30%;
   max-width:580px;
   z-index: 99;
-  font-size:120%;
+  font-size:15px;
 }
 .firework a {
   color: rgba(255, 255, 255, 0.9);
@@ -24,17 +26,17 @@
   padding: 0 5px;
 }
 .firework.success {
-  background-color: #669936f0;
-  border-color: #669936;
+  background-color: #1E7A45f2;
+  border-color: #1E7A45;
   color: #fff
 }
 .firework.danger {
-  background-color: #E65A27f0;
-  border-color: #E65A27;
+  background-color: #B42318f2;
+  border-color: #B42318;
   color: #fff
 }
 .firework.warning {
-  color: #5F612C;
-  background-color: #dbd567f0;
-  border-color: #DBD667;
+  color: #5A3A00;
+  background-color: #FFE7B8f5;
+  border-color: #F0B866;
 }

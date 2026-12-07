@@ -15,5 +15,11 @@ Goals: Hungarian web UI, fewer misreadings, new UI design. Must stay installable
 - Web UI is served from the SD card (`sd-card/html`), keep it vanilla JS, no build step.
 
 ## Local changes
+- Hungarian web UI, new look: `sd-card/html/theme.css` (loaded last on every page, colors/typography only),
+  new shell `index.html` (sidebar + iframe), new `overview.html` and `recognition.html`.
+- Firmware status/error texts stay English (MQTT/API); the UI translates them with `huStatus()` / `huError()` in `common.js`.
+- `/value?roijson`: ROI images and values as JSON (recognition page). `/json` has a `correction` field.
+- Parameter tooltips: Hungarian docs in `param-docs/parameter-pages-hu/`, the tooltip generator prefers them.
+- File server page (`server_file.cpp`) is translated in the firmware.
 - Ambiguous digit correction: `ClassFlowCNNGeneral::getAmbiguousDigits`, `ClassFlowPostProcessing::correctAmbiguousDigit`.
   Runs only if a reading would be rejected and MaxRateValue is enabled. Test: `code/test/components/jomjol-flowcontroll/test_flow_pp_ambiguous.cpp`.

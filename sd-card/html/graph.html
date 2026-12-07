@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
 <head>
-    <title>Data Graph</title>
+    <title>Grafikon</title>
     <script type="text/javascript" src='plotly-basic-2.18.2.min.js?v=$COMMIT_HASH'></script>
 
     <script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script> 
@@ -47,15 +47,15 @@
         .then(response => {
             // handle the response
             if (response.status == 404) {
-                firework.launch("No data available for " + dateString, 'warning', 10000);
+                firework.launch("Nincs adat ehhez: " + datefile, 'warning', 10000);
             }
             response.text()
             .then( result => {
                 var lines = result.split("\n");
-                var traceValue =          { x: [], y: [], type: 'scatter', line: {width: 6}, name: 'Value'};
-                var tracePreValue =       { x: [], y: [], type: 'scatter', line: {width: 2}, name: 'Previous Value', visible: 'legendonly'};
-                var traceChangeRate =     { x: [], y: [], type: 'bar', yaxis: 'y2', opacity: 0.2, name: 'Change Rate'};
-                var traceChangeAbsolute = { x: [], y: [], type: 'bar', yaxis: 'y2', opacity: 0.2, name: 'Change Absolute', visible: 'legendonly'};
+                var traceValue =          { x: [], y: [], type: 'scatter', line: {width: 6}, name: 'Érték'};
+                var tracePreValue =       { x: [], y: [], type: 'scatter', line: {width: 2}, name: 'Előző érték', visible: 'legendonly'};
+                var traceChangeRate =     { x: [], y: [], type: 'bar', yaxis: 'y2', opacity: 0.2, name: 'Változási sebesség'};
+                var traceChangeAbsolute = { x: [], y: [], type: 'bar', yaxis: 'y2', opacity: 0.2, name: 'Abszolút változás', visible: 'legendonly'};
 
                 var timex = 1;
                 for (let line of lines) {
@@ -146,11 +146,11 @@
 
                 var layout = {
                     showlegend: true,
-                    colorway: ['green', 'black', 'blue', 'black'],
+                    colorway: ['#1B5FC9', '#3A4654', '#B45309', '#5B6775'],
 
-                    yaxis: {title: 'Value'},
+                    yaxis: {title: 'Érték'},
                     yaxis2: {
-                        title: 'Change',
+                        title: 'Változás',
                         overlaying: 'y',
                         side: 'right'
                     },
@@ -182,19 +182,20 @@
     <link href="firework.css?v=$COMMIT_HASH" rel="stylesheet">
     <script type="text/javascript" src="jquery-3.6.0.min.js?v=$COMMIT_HASH"></script>  
     <script type="text/javascript" src="firework.js?v=$COMMIT_HASH"></script>
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body>
-    <h2>Data Graph</h2>
-    <div id='chart'><p>Loading...<br></p></div>
-    Number sequence:
+    <h2>Grafikon</h2>
+    <div id='chart'><p>Betöltés...<br></p></div>
+    Számsor:
     <select id="numbers" onchange="run();"></select>
-    Day:
+    Nap:
     <select id="datafiles" onchange="run();"></select>
-    <input type="checkbox" id="showRrelativeValues" onclick = 'run();' unchecked ><label for="showRrelativeValues">Show relative values</label><br><br>
-    <button class="button" onclick="run();">Refresh</button>
-    <button class="button" onClick="window.location.href = 'data.html?v=$COMMIT_HASH'">Show Data Viewer</button>
-    <button class="button" onClick="window.location.href = getDomainname() + '/fileserver/log/data/'">Show Data Files</button>
+    <input type="checkbox" id="showRrelativeValues" onclick = 'run();' unchecked ><label for="showRrelativeValues">Relatív értékek</label><br><br>
+    <button class="button" onclick="run();">Frissítés</button>
+    <button class="button" onClick="window.location.href = 'data.html?v=$COMMIT_HASH'">Adattáblázat</button>
+    <button class="button" onClick="window.location.href = getDomainname() + '/fileserver/log/data/'">Adatfájlok</button>
 
 <script>
     function WriteModelFiles()

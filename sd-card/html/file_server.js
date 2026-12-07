@@ -30,17 +30,17 @@ function upload() {
   var MAX_FILE_SIZE_STR = "8000KB";
 
   if (fileInput.length == 0) {
-    firework.launch('No file selected!', 'danger', 30000);
+    firework.launch('Nincs fájl kiválasztva!', 'danger', 30000);
   } else if (filePath.length == 0) {
-    firework.launch('File path on server is not set!', 'danger', 30000);
+    firework.launch('A szerveren nincs megadva célútvonal!', 'danger', 30000);
   } else if (filePath.length > 100) {
-    firework.launch('Filename is to long! Max 100 characters.', 'danger', 30000);
+    firework.launch('Túl hosszú fájlnév! Legfeljebb 100 karakter.', 'danger', 30000);
   } else if (filePath.indexOf(' ') >= 0) {
-    firework.launch('File path on server cannot have spaces!', 'danger', 30000);
+    firework.launch('A célútvonalban nem lehet szóköz!', 'danger', 30000);
   } else if (filePath[filePath.length-1] == '/') {
-    firework.launch('File name not specified after path!', 'danger', 30000);
+    firework.launch('Hiányzik a fájlnév az útvonal után!', 'danger', 30000);
   } else if (fileInput[0].size > MAX_FILE_SIZE) {
-    firework.launch("File size must be less than " + MAX_FILE_SIZE_STR + "!", 'danger', 30000);
+    firework.launch("A fájl mérete legfeljebb " + MAX_FILE_SIZE_STR + " lehet!", 'danger', 30000);
   } else {
     document.getElementById("newfile").disabled = true;
     document.getElementById("filepath").disabled = true;
@@ -54,12 +54,12 @@ function upload() {
           document.open();
           document.write(xhttp.responseText);
           document.close();
-          firework.launch('File upload completed', 'success', 5000);
+          firework.launch('A feltöltés kész', 'success', 5000);
         } else if (xhttp.status == 0) {
-          firework.launch('Server closed the connection abruptly!', 'danger', 30000);
+          firework.launch('A szerver váratlanul bontotta a kapcsolatot!', 'danger', 30000);
           UpdatePage(false);
         } else {
-          firework.launch('An error occured: ' + xhttp.responseText, 'danger', 30000);
+          firework.launch('Hiba történt: ' + xhttp.responseText, 'danger', 30000);
           UpdatePage(false);
         }
       }
@@ -88,6 +88,6 @@ function getPath() {
 function initFileServer() {
   checkAtRootLevel();
   console.log("Current path: " + getPath().replace("/fileserver", ""));
-  document.getElementById("currentpath").innerHTML = "Current path: <b>" + getPath().replace("/fileserver", "") + "</b>";
+  document.getElementById("currentpath").innerHTML = "Aktuális mappa: <b>" + getPath().replace("/fileserver", "") + "</b>";
   document.cookie = "page=" + getPath() + "; path=/";
 }

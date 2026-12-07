@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
 <head>
-<title>AI on the edge</title>
+<title>Mérőóra-leolvasó – beállítás</title>
 <meta charset="UTF-8" />
 
 <style>
@@ -22,21 +22,21 @@ p {font-size: 1em;}
 <link href="firework.css?v=$COMMIT_HASH" rel="stylesheet">
 <script type="text/javascript" src="jquery-3.6.0.min.js?v=$COMMIT_HASH"></script>  
 <script type="text/javascript" src="firework.js?v=$COMMIT_HASH"></script>
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial">
 
-    <h4>Step 7 / 7: Initial setup completed!</h4>
-
+    <h4>7 / 7. lépés: az első beállítás kész!</h4>
     <p>
-        Congratulations! You have completed the initial setup and you are now ready to restart to the regular operation mode!
+        Gratulálunk! Elkészült az első beállítás, az eszköz átállhat normál üzemmódba.
     </p>
     <p>
-        Once you push the button below, the setup mode will be completed and the device will be automatically restart to regular web interface. 
-       If configuration is error free, the device will automatically start with first processing. It will take some time until you get the first reading.
+        Az alábbi gombbal lezárod a beállító módot, és az eszköz újraindul a normál felülettel.
+        Ha a konfiguráció hibátlan, magától elindítja az első leolvasást. Az első eredményig eltelik egy kis idő.
     </p>
     <p>
-        <button class="button" onclick="reboot()">Complete Setup + Reboot</button>
+        <button class="button" onclick="reboot()">Beállítás befejezése és újraindítás</button>
     </p>
 
     <script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script> 
@@ -46,10 +46,10 @@ p {font-size: 1em;}
     <script type="text/javascript">
     
     function reboot() {
-        if (confirm("Do you want to complete the setup mode and switch to regular web interface?")) {
+        if (confirm("Befejezed a beállítást, és átváltasz a normál felületre?")) {
             domainname = getDomainname(); 
             if (!loadConfig(domainname)) {
-                firework.launch('Setup mode could not be deactivated! Please try again!', 'danger', 30000);
+                firework.launch('A beállító módot nem sikerült kikapcsolni! Próbáld újra!', 'danger', 30000);
                 return;
             }
 

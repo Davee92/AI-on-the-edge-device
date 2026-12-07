@@ -17,7 +17,7 @@ function getNUMBERSList() {
             namenumberslist = xhttp.responseText;
         } 
         else {
-            console.warn(request.statusText, request.responseText);
+            console.warn(xhttp.statusText, xhttp.responseText);
         }
     });
 
@@ -43,7 +43,7 @@ function getDATAList() {
             datalist = xhttp.responseText;
         } 
         else {
-            console.warn(request.statusText, request.responseText);
+            console.warn(xhttp.statusText, xhttp.responseText);
         }
     });
 
@@ -71,7 +71,7 @@ function getTFLITEList() {
             tflitelist = xhttp.responseText;
         } 
         else {
-            console.warn(request.statusText, request.responseText);
+            console.warn(xhttp.statusText, xhttp.responseText);
         }
     });
 
@@ -935,7 +935,7 @@ function getNUMBERInfo(){
 
 function RenameNUMBER(_alt, _neu){
     if ((_neu.indexOf(".") >= 0) || (_neu.indexOf(",") >= 0) || (_neu.indexOf(" ") >= 0) || (_neu.indexOf("\"") >= 0)) {
-        return "Number sequence name must not contain , . \" or a space";
+        return "A számsor neve nem tartalmazhat , . \" karaktert vagy szóközt";
     }
 
     index = -1;
@@ -952,7 +952,7 @@ function RenameNUMBER(_alt, _neu){
     }
 
     if (found) {
-        return "Number sequence name is already existing, please choose another name";
+        return "Már van ilyen nevű számsor, válassz másik nevet";
     }
 
     NUMBERS[index]["name"] = _neu;
@@ -962,7 +962,7 @@ function RenameNUMBER(_alt, _neu){
 
 function DeleteNUMBER(_delete){
     if (NUMBERS.length == 1) {
-        return "One number sequence is mandatory. Therefore this cannot be deleted"
+        return "Legalább egy számsor kell, ezért ez nem törölhető"
     }
      
     index = -1;
@@ -990,7 +990,7 @@ function CreateNUMBER(_numbernew){
     }
 
     if (found) {
-        return "Number sequence name is already existing, please choose another name";
+        return "Már van ilyen nevű számsor, válassz másik nevet";
     }
 
     _ret = new Object();
@@ -1046,7 +1046,7 @@ function getROIInfo(_typeROI, _number){
 
 function RenameROI(_number, _type, _alt, _neu){
     if ((_neu.includes("=")) || (_neu.includes(".")) || (_neu.includes(":")) || (_neu.includes(",")) || (_neu.includes(";")) || (_neu.includes(" ")) || (_neu.includes("\""))) {
-        return "ROI name must not contain . : , ; = \" or space";
+        return "A ROI neve nem tartalmazhat . : , ; = \" karaktert vagy szóközt";
     }
 
     index = -1;
@@ -1060,7 +1060,7 @@ function RenameROI(_number, _type, _alt, _neu){
     }
 
     if (_indexnumber == -1) {
-        return "Number sequence not existing. ROI cannot be renamed"
+        return "Nincs ilyen számsor, a ROI nem nevezhető át"
     }
 
     for (i = 0; i < NUMBERS[_indexnumber][_type].length; ++i) {
@@ -1074,7 +1074,7 @@ function RenameROI(_number, _type, _alt, _neu){
     }
 
     if (found) {
-        return "ROI name is already existing, please choose another name";
+        return "Már van ilyen nevű ROI, válassz másik nevet";
     }
 
     NUMBERS[_indexnumber][_type][index]["name"] = _neu;
@@ -1084,7 +1084,7 @@ function RenameROI(_number, _type, _alt, _neu){
 
 function DeleteNUMBER(_delte) {
     if (NUMBERS.length == 1) {
-        return "The last number cannot be deleted"
+        return "Az utolsó elem nem törölhető"
     }
 	
     index = -1;
@@ -1112,7 +1112,7 @@ function CreateROI(_number, _type, _pos, _roinew, _x, _y, _dx, _dy, _CCW){
     }
 
     if (_indexnumber == -1) {
-        return "Number sequence not existing. ROI cannot be created"
+        return "Nincs ilyen számsor, a ROI nem hozható létre"
     }
 
     found = false;
@@ -1124,7 +1124,7 @@ function CreateROI(_number, _type, _pos, _roinew, _x, _y, _dx, _dy, _CCW){
     }
 
     if (found) {
-        return "ROI name is already existing, please choose another name";
+        return "Már van ilyen nevű ROI, válassz másik nevet";
     }
 
     _ret = new Object();

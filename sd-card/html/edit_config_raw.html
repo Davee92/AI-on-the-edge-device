@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en">
+<html lang="hu" xml:lang="hu">
 
 <head>
 <meta charset="UTF-8" />
-<title>Edit Config</title>
+<title>Konfiguráció szerkesztése</title>
 
 <style>
 	h1 {font-size: 2em;}
@@ -39,19 +39,20 @@
 <script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script>
 <script type="text/javascript" src="jquery-3.6.0.min.js?v=$COMMIT_HASH"></script>
 <script type="text/javascript" src="firework.js?v=$COMMIT_HASH"></script>
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial; padding: 0px 10px;">
  
-	<table style="width:660px">
-		<h2>Configuration - "Config.ini" Editor</h2>
+	<table style="width:100%; max-width:760px">
+		<h2>Konfiguráció – a config.ini közvetlen szerkesztése</h2>
 		<td>
 			<textarea id="inputTextToSave" rows="30" style="width:100%"></textarea>
 		</td>
 	</table>
 
 	<hr>
-	<button class="button" onclick="saveTextAsFile()">Save Config</button>
+	<button class="button" onclick="saveTextAsFile()">Mentés</button>
 
 	<script type="text/javascript" src="readconfigparam.js?v=$COMMIT_HASH"></script>
 	<script type="text/javascript" src="readconfigcommon.js?v=$COMMIT_HASH"></script>
@@ -73,7 +74,7 @@
 		var textToSave = document.getElementById("inputTextToSave").value;
 		FileSendContent(textToSave, "/config/config.ini", domainname);
 
-		firework.launch('Configuration saved. It will get applied after the next reboot!<br><br>\n<a id="reboot_button" onclick="doReboot()">reboot now</a>', 'success', 5000);
+		firework.launch('A konfiguráció elmentve. A következő újraindítás után lép életbe!<br><br>\n<a id="reboot_button" onclick="doReboot()">Újraindítás most</a>', 'success', 5000);
 	}
 
 	function doReboot() {

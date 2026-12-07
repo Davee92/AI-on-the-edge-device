@@ -7,6 +7,7 @@ import markdown
 
 
 parameterDocsFolder = "../../param-docs/parameter-pages"
+parameterDocsFolderHu = "../../param-docs/parameter-pages-hu"  # Hungarian translations (hu-mod), used where present
 docsMainFolder = "../../sd-card/html"
 configPageTemplate = "edit_config_template.html"
 configPage = "edit_config.html"
@@ -81,7 +82,8 @@ for folder in folders:
 
         parameter = file.split("/")[-1].replace(".md", "")
         parameter = parameter.replace("<", "").replace(">", "")
-        generateHtmlTooltip(folder, parameter, file)
+        fileHu = parameterDocsFolderHu + "/" + folder + "/" + file.split("/")[-1]
+        generateHtmlTooltip(folder, parameter, fileHu if os.path.isfile(fileHu) else file)
 
 """
 Copy images to main folder

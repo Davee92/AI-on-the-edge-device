@@ -202,25 +202,26 @@ static esp_err_t http_resp_dir_html(httpd_req_t *req, const char *dirpath, const
     httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
 
     // Send HTML file header
-    httpd_resp_sendstr_chunk(req, "<!DOCTYPE html><html lang=\"en\" xml:lang=\"en\"><head>");
+    httpd_resp_sendstr_chunk(req, "<!DOCTYPE html><html lang=\"hu\" xml:lang=\"hu\"><head><meta charset=\"UTF-8\">");
     httpd_resp_sendstr_chunk(req, "<link href=\"/file_server.css\" rel=\"stylesheet\">");
     httpd_resp_sendstr_chunk(req, "<link href=\"/firework.css\" rel=\"stylesheet\">");
+    httpd_resp_sendstr_chunk(req, "<link href=\"/theme.css\" rel=\"stylesheet\">");
     httpd_resp_sendstr_chunk(req, "<script type=\"text/javascript\" src=\"/jquery-3.6.0.min.js\"></script>");
     httpd_resp_sendstr_chunk(req, "<script type=\"text/javascript\" src=\"/firework.js\"></script></head>");
 
     httpd_resp_sendstr_chunk(req, "<body>");
 
     httpd_resp_sendstr_chunk(req, "<table class=\"fixed\" border=\"0\" width=100% style=\"font-family: arial\">");
-    httpd_resp_sendstr_chunk(req, "<tr><td style=\"vertical-align: top;width: 300px;\"><h2>Fileserver</h2></td>"
+    httpd_resp_sendstr_chunk(req, "<tr><td style=\"vertical-align: top;width: 300px;\"><h2>Fájlkezelő</h2></td>"
                                   "<td rowspan=\"2\"><table border=\"0\" style=\"width:100%\"><tr><td style=\"width:80px\">"
-                                  "<label for=\"newfile\">Source</label></td><td colspan=\"2\">"
+                                  "<label for=\"newfile\">Forrás</label></td><td colspan=\"2\">"
                                   "<input id=\"newfile\" type=\"file\" onchange=\"setpath()\" style=\"width:100%;\"></td></tr>"
-                                  "<tr><td><label for=\"filepath\">Destination</label></td><td>"
+                                  "<tr><td><label for=\"filepath\">Cél</label></td><td>"
                                   "<input id=\"filepath\" type=\"text\" style=\"width:94%;\"></td><td>"
-                                  "<button id=\"upload\" type=\"button\" class=\"button\" onclick=\"upload()\">Upload</button></td></tr>"
+                                  "<button id=\"upload\" type=\"button\" class=\"button\" onclick=\"upload()\">Feltöltés</button></td></tr>"
                                   "</table></td></tr><tr></tr><tr><td colspan=\"2\">"
                                   "<button style=\"font-size:16px; padding: 5px 10px\" id=\"dirup\" type=\"button\" onclick=\"dirup()\""
-                                  "disabled>&#129145; Directory up</button><span style=\"padding-left:15px\" id=\"currentpath\">"
+                                  "disabled>&#129145; Feljebb</button><span style=\"padding-left:15px\" id=\"currentpath\">"
                                   "</span></td></tr>");
     httpd_resp_sendstr_chunk(req, "</table>");
 
@@ -234,13 +235,13 @@ static esp_err_t http_resp_dir_html(httpd_req_t *req, const char *dirpath, const
     // Send file-list table definition and column labels
     httpd_resp_sendstr_chunk(req, "<table id=\"files_table\">"
                                   "<col width=\"800px\"><col width=\"300px\"><col width=\"300px\"><col width=\"100px\">"
-                                  "<thead><tr><th>Name</th><th>Type</th><th>Size</th>");
+                                  "<thead><tr><th>Név</th><th>Típus</th><th>Méret</th>");
 
     if (!readonly)
     {
         httpd_resp_sendstr_chunk(req, "<th><form method=\"post\" action=\"");
         httpd_resp_sendstr_chunk(req, _zw.c_str());
-        httpd_resp_sendstr_chunk(req, "\"><button type=\"submit\">DELETE ALL!</button></form></th></tr>");
+        httpd_resp_sendstr_chunk(req, "\"><button type=\"submit\">MIND TÖRLÉSE!</button></form></th></tr>");
     }
 
     httpd_resp_sendstr_chunk(req, "</thead><tbody>\n");
@@ -251,7 +252,7 @@ static esp_err_t http_resp_dir_html(httpd_req_t *req, const char *dirpath, const
         // wlan.ini soll nicht angezeigt werden!
         if (strcmp("wlan.ini", entry->d_name) != 0)
         {
-            entrytype = (entry->d_type == DT_DIR ? "directory" : "file");
+            entrytype = (entry->d_type == DT_DIR ? "mappa" : "fájl");
 
             strlcpy(entrypath + dirpath_len, entry->d_name, sizeof(entrypath) - dirpath_len);
             ESP_LOGD(TAG, "Entrypath: %s", entrypath);
@@ -304,7 +305,7 @@ static esp_err_t http_resp_dir_html(httpd_req_t *req, const char *dirpath, const
                 httpd_resp_sendstr_chunk(req, "<form method=\"post\" action=\"/delete");
                 httpd_resp_sendstr_chunk(req, uripath);
                 httpd_resp_sendstr_chunk(req, entry->d_name);
-                httpd_resp_sendstr_chunk(req, "\"><button type=\"submit\">Delete</button></form>");
+                httpd_resp_sendstr_chunk(req, "\"><button type=\"submit\">Törlés</button></form>");
             }
 
             httpd_resp_sendstr_chunk(req, "</td></tr>\n");

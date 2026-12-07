@@ -180,7 +180,7 @@ function FileDeleteOnServer(_filename, _domainname = "") {
                 okay = true;
             } 
 			else if (xhttp.status == 0) {
-				// firework.launch('Server closed the connection abruptly!', 'danger', 30000);
+				// firework.launch('A szerver váratlanul bontotta a kapcsolatot!', 'danger', 30000);
 				// location.reload()
             } 
 			else {
@@ -210,10 +210,10 @@ function FileSendContent(_content, _filename, _domainname = "") {
                 okay = true;
             } 
 			else if (xhttp.status == 0) {
-				firework.launch('Server closed the connection abruptly!', 'danger', 30000);
+				firework.launch('A szerver váratlanul bontotta a kapcsolatot!', 'danger', 30000);
             } 
 			else {
-				firework.launch('An error occured: ' + xhttp.responseText, 'danger', 30000);
+				firework.launch('Hiba történt: ' + xhttp.responseText, 'danger', 30000);
             }
         }
     };
@@ -246,10 +246,10 @@ function MakeRefImageZW(zw, _enhance, _domainname){
 
     if (xhttp.responseText == "CutImage Done") {
         if (_enhance == true) {
-            firework.launch('Image Contrast got enhanced', 'success', 5000);
+            firework.launch('A kép kontrasztja javítva', 'success', 5000);
         }
         else {
-            firework.launch('Alignment Marker have been updated', 'success', 5000);
+            firework.launch('Az igazítási jelölők frissültek', 'success', 5000);
         }
         return true;
     }

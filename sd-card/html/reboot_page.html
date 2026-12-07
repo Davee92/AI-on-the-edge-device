@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
 <head>
-<title>Reboot</title>
+<title>Újraindítás</title>
 <meta charset="UTF-8" />
 
 <style>
@@ -18,16 +18,17 @@ p {font-size: 1em;}
 </style>
 
 <script type="text/javascript" src="common.js?v=$COMMIT_HASH"></script> 
+    <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
 </head>
 
 <body style="font-family: arial; padding: 0px 10px;">
 	
-<h3>Do you really want to reboot now?</h3>
+<h3>Biztosan újraindítod most az eszközt?</h3>
 
 <table class="fixed" border="0">
 	<tr>
 		<td>
-			<button class="button" id="reboot" type="button" onclick="doReboot()">Reboot</button>
+			<button class="button" id="reboot" type="button" onclick="doReboot()">Újraindítás</button>
 		</td>
 	</tr>
 </table>

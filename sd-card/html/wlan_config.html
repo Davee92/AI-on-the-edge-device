@@ -1,24 +1,25 @@
-<html lang="en" xml:lang="en"> 
+<html lang="hu" xml:lang="hu"> 
     <head> 
         <link href="firework.css?v=$COMMIT_HASH" rel="stylesheet">
         <script type="text/javascript" src="jquery-3.6.0.min.js?v=$COMMIT_HASH"></script>  
         <script type="text/javascript" src="firework.js?v=$COMMIT_HASH"></script>
         <script type="text/javascript" src="/common.js?v=$COMMIT_HASH"> 
-    </head>
+        <link rel="stylesheet" href="theme.css?v=$COMMIT_HASH" type="text/css">
+</head>
 <body>
     <table>
-<tr><td>WLAN-SSID</td><td><input type="text" name="ssid" id="ssid"></td><td>SSID of the WLAN</td></tr>
-<tr><td>WLAN-Password</td><td><input type="text" name="password" id="password"></td><td>ATTENTION: the password will not be encrypted during the sending.</td>
+<tr><td>WLAN-SSID</td><td><input type="text" name="ssid" id="ssid"></td><td>A WiFi hálózat neve</td></tr>
+<tr><td>WLAN-Password</td><td><input type="text" name="password" id="password"></td><td>FIGYELEM: a jelszó küldéskor nincs titkosítva.</td>
 </tr><tr><td> Hostname</td><td><input type="text" name="hostname" id="hostname"></td><td></td>
-</tr><tr><td>Fixed IP</td><td><input type="text" name="ip" id="ip"></td><td>Leave emtpy if set by router</td></tr>
-<tr><td>gateway</td><td><input type="text" name="gateway" id="gateway"></td><td>Leave emtpy if set by router</td></tr>
-<tr><td>netmask</td><td><input type="text" name="netmask" id="netmask"></td><td>Leave emtpy if set by router</td>
-</tr><tr><td>DNS</td><td><input type="text" name="dns" id="dns"></td><td>Leave emtpy if set by router</td></tr>
-<tr><td>RSSI Threshold</td><td><input type="number" name="name" id="threshold" min="-100"  max="0" step="1" value = "0"></td><td>WLAN Mesh Parameter: Threshold for RSSI value to check for start switching access point in a mesh system.Possible values: -100 to 0, 0 = disabled - Value will be transfered to wlan.ini at next startup)</td></tr>
+</tr><tr><td>Fix IP-cím</td><td><input type="text" name="ip" id="ip"></td><td>Hagyd üresen, ha a router osztja ki</td></tr>
+<tr><td>Átjáró</td><td><input type="text" name="gateway" id="gateway"></td><td>Hagyd üresen, ha a router osztja ki</td></tr>
+<tr><td>Alhálózati maszk</td><td><input type="text" name="netmask" id="netmask"></td><td>Hagyd üresen, ha a router osztja ki</td>
+</tr><tr><td>DNS</td><td><input type="text" name="dns" id="dns"></td><td>Hagyd üresen, ha a router osztja ki</td></tr>
+<tr><td>RSSI küszöb</td><td><input type="number" name="name" id="threshold" min="-100"  max="0" step="1" value = "0"></td><td>Mesh WiFi-hez: ez alatti jelerősségnél keres másik hozzáférési pontot. Értéke -100 és 0 között, 0 = kikapcsolva. A következő induláskor kerül a wlan.ini-be.</td></tr>
 </table>
-<button class="button" type="button" onclick="wr();">Write wlan.ini</button>
+<button class="button" type="button" onclick="wr();">wlan.ini írása</button>
 <input id="newfile" type="file">
-<button class="button" style="width:300px" id="doUpdate" type="button" onclick="upload()">Upload Files</button>
+<button class="button" style="width:300px" id="doUpdate" type="button" onclick="upload()">Fájlok feltöltése</button>
 
 
 <script language="JavaScript">function wr(){
@@ -29,7 +30,7 @@
 //    var xhttp = new XMLHttpRequest();
 //    xhttp.onreadystatechange = function() {if (xhttp.readyState == 4) {if (xhttp.status == 200) {document.reload();}}};
 if (!file.name.includes("remote-setup")){
-    if (!confirm("The zip file name should contain \"...remote-setup...\". Are you sure you have downloaded the correct file?"))
+    if (!confirm("A zip-fájl nevében „...remote-setup...” szerepel. Biztosan a jó fájlt töltötted le?"))
         return;
 }
 
@@ -41,7 +42,7 @@ if (!file.name.includes("remote-setup")){
         var file = document.getElementById("newfile").files[0];
         if (!file.name.includes("remote-setup"))
         {
-            if (!confirm("The zip file name should contain \"...remote-setup...\". Are you sure you have downloaded the correct file?"))
+            if (!confirm("A zip-fájl nevében „...remote-setup...” szerepel. Biztosan a jó fájlt töltötted le?"))
                 return;
         }
 
@@ -68,13 +69,13 @@ if (!file.name.includes("remote-setup")){
                     }
                     else
                     {
-                        firework.launch('Processing done! (' + xhttp.responseText + ')', 'success', 5000);
+                        firework.launch('Feldolgozás kész! (' + xhttp.responseText + ')', 'success', 5000);
                     }
                 } else if (xhttp.status == 0) {
-                    firework.launch('Server closed the connection abruptly!', 'danger', 30000);
+                    firework.launch('A szerver váratlanul bontotta a kapcsolatot!', 'danger', 30000);
                     UpdatePage();
                 } else {
-                    firework.launch('An error occured: ' + xhttp.responseText, 'danger', 30000);
+                    firework.launch('Hiba történt: ' + xhttp.responseText, 'danger', 30000);
                     UpdatePage();
                 }
             }
