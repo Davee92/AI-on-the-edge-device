@@ -94,7 +94,7 @@
     var domain = getDomainname();
     var unit = "";
     var intervalMin = 0;
-    var lastTimestamp = "";
+    var lastRound = null;
     var historyRows = null;
 
     function getText(path) {
@@ -116,6 +116,13 @@
     function parseStamp(s) {
         var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)/.exec(s || "");
         return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;
+    }
+
+    // "671.26130" shown with as many decimals as the raw reading ("00571.2603" -> 4)
+    function sameDecimals(value, raw) {
+        var v = parseFloat(value), dot = String(raw).indexOf(".");
+        if (isNaN(v) || dot < 0) return value;
+        return v.toFixed(String(raw).length - dot - 1);
     }
 
     function unitFromMeterType(t) {
@@ -145,7 +152,7 @@
 
         names.forEach(function (name) {
             var n = json[name];
-            var shown = n.value !== "" ? n.value : n.pre;
+            var shown = n.value !== "" ? n.value : sameDecimals(n.pre, n.raw);
             var parts = String(shown).split(".");
             var first = name == names[0];
             var notice = "";
@@ -188,9 +195,14 @@
                 }
                 document.getElementById("lastRead").textContent = text;
             }
+            else {
+                document.getElementById("lastRead").textContent = "Az újraindítás óta még nincs érvényes leolvasás.";
+            }
 
-            if (first.timestamp != lastTimestamp) {
-                lastTimestamp = first.timestamp;
+            // The timestamp stays empty while readings are rejected, so raw value and error count as a new round too
+            var round = first.timestamp + "|" + first.raw + "|" + first.error;
+            if (round !== lastRound) {
+                lastRound = round;
                 document.getElementById("img").src = domain + "/img_tmp/alg_roi.jpg?t=" + Date.now();
                 loadHistory(names[0]);
             }
